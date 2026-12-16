@@ -64,6 +64,11 @@ interface ConfigStateStore {
     val grantAllManaged: Boolean?
     fun saveGrantAllManaged(all: Boolean): Boolean // durable when true, as below
 
+    /** The apps the `hiddenApps` section hid and may have to show again. Kept by [clear]. */
+    var hiddenByConfig: Set<String>
+        get() = emptySet()
+        set(@Suppress("UNUSED_PARAMETER") v) = Unit
+
     /** The apps this agent installed or updated (`app.install`, one at a time). Both kept by [clear]. */
     val installedByAgent: Set<String>
     fun addInstalledByAgent(pkg: String): Boolean
@@ -153,6 +158,9 @@ class SharedPrefsConfigStateStore(context: Context) : ConfigStateStore {
     override val grantAllManaged: Boolean?
         get() = if (prefs.contains(KEY_GRANT_ALL)) prefs.getBoolean(KEY_GRANT_ALL, false) else null
     override fun saveGrantAllManaged(all: Boolean) = prefs.edit().putBoolean(KEY_GRANT_ALL, all).commit()
+    override var hiddenByConfig: Set<String>
+        get() = prefs.getStringSet(KEY_HIDDEN, null)?.toSet().orEmpty()
+        set(v) { prefs.edit().putStringSet(KEY_HIDDEN, v.toSet()).commit() }
     override val installedByAgent: Set<String>
         get() = prefs.getStringSet(KEY_INSTALLED, null)?.toSet().orEmpty()
     override fun addInstalledByAgent(pkg: String) =
@@ -164,6 +172,7 @@ class SharedPrefsConfigStateStore(context: Context) : ConfigStateStore {
         const val KEY_HOLD_ENDED = "holdEndedFor"
         const val KEY_GRANT_ALL = "grantAllManaged"
         const val KEY_INSTALLED = "installedByAgent"
+        const val KEY_HIDDEN = "hiddenByConfig"
         const val KEY_STALE_MARKS = "staleMarks"
     }
 }
@@ -198,5 +207,6 @@ class InMemoryConfigStateStore : ConfigStateStore {
     override var grantAllManaged: Boolean? = null
     override fun saveGrantAllManaged(all: Boolean): Boolean { grantAllManaged = all; return true }
     override var installedByAgent: Set<String> = emptySet()
+    override var hiddenByConfig: Set<String> = emptySet()
     override fun addInstalledByAgent(pkg: String): Boolean { installedByAgent += pkg; return true }
 }

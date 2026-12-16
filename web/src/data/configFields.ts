@@ -71,6 +71,10 @@ const ALLOW_BLOCK: TriSegment[] = [
 const ALLOW_BLOCK_INVERTED: TriSegment[] = [
   { value: null, label: 'Not managed' }, { value: false, label: 'Allow' }, { value: true, label: 'Block' },
 ];
+/** hidePlayStore: true = hidden. */
+const SHOW_HIDE: TriSegment[] = [
+  { value: null, label: 'Not managed' }, { value: false, label: 'Show' }, { value: true, label: 'Hide' },
+];
 export const DEFAULT_SEGMENTS: TriSegment[] = [
   { value: null, label: 'Not managed' }, { value: true, label: 'On' }, { value: false, label: 'Off' },
 ];

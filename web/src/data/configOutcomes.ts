@@ -46,6 +46,7 @@ export function outcomeKeyLabel(key: string): string {
     if (split > 0) return `${rest.slice(0, split)}: ${words(rest.slice(split + '.android.permission.'.length)).toLowerCase()}`;
     return `App permission: ${rest}`;
   }
+  if (key.startsWith('hiddenApps.')) return `Hide app: ${key.slice('hiddenApps.'.length)}`;
   const k = key.startsWith('policies.') ? key.slice('policies.'.length) : key;
   if (k === 'kiosk.guard') return 'Kiosk protection';
   if (k === 'apps' || k === 'applications') return 'Apps';
