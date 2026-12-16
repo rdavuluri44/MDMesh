@@ -264,6 +264,22 @@ public class ConfigurationResource {
             // An unknown mode would be stored and sent as not managed; a long one used to fail with a 500.
             throw badRequest("connectivityMode must be adaptive, alwaysOn or null");
         }
+        if (!DesiredConfigBuilder.isValidSystemUpdate(configuration.getSystemUpdateType(),
+                configuration.getSystemUpdateFrom(), configuration.getSystemUpdateTo())) {
+            throw badRequest("systemUpdateType must be 0 (Default), 1 (automatic), 2 (in a window: systemUpdateFrom "
+                    + "and systemUpdateTo as different HH:MM times) or 3 (postpone)");
+        }
+        if (configuration.getScreenLock() != null && DesiredConfigBuilder.screenLock(configuration.getScreenLock()) == null) {
+            throw badRequest("screenLock must be pin6, password or null");
+        }
+        java.util.List<String> hidden = DesiredConfigBuilder.hiddenPackages(configuration.getHiddenApps());
+        if (hidden == null || hidden.size() > DesiredConfigBuilder.MAX_HIDDEN_APPS) {
+            throw badRequest("hiddenApps must be at most " + DesiredConfigBuilder.MAX_HIDDEN_APPS
+                    + " package names, one per line");
+        }
+        if (hidden.contains("com.mdmesh.agent")) {
+            throw badRequest("hiddenApps can't hide the MDMesh agent");
+        }
         validateManagedAppPermissions(configuration);
         validateBackgroundImageFit(configuration);
         // A cleaned copy of the background image this save hosted: taken back if the save then fails.

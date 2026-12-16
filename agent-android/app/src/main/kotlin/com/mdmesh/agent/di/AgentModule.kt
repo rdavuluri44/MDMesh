@@ -36,6 +36,10 @@ import com.mdmesh.core.command.handlers.DeviceWipeHandler
 import com.mdmesh.core.command.handlers.DpmWipeTarget
 import com.mdmesh.core.config.ConfigApplier
 import com.mdmesh.core.config.standardSections
+import com.mdmesh.core.config.DeviceOwnerControls
+import com.mdmesh.policy.apphiding.DpmAppHidingControl
+import com.mdmesh.policy.screenlock.DpmScreenLockControl
+import com.mdmesh.policy.systemupdate.DpmSystemUpdateControl
 import com.mdmesh.core.location.LocationModeStore
 import com.mdmesh.core.power.PowerModeStore
 import com.mdmesh.core.command.handlers.KioskClearPinLockoutHandler
@@ -540,8 +544,25 @@ object AgentModule {
         grantLock: PermissionGrantLock,
         userSetup: AndroidUserSetup,
         installs: PendingInstalls,
+        deviceOwner: DeviceOwnerControls,
     ): ConfigApplier = ConfigApplier(registry::togglePolicies, kiosk, store,
-        standardSections(location::set, power::set, store, appPermissions, grantLock, installs), userSetup)
+        standardSections(location::set, power::set, store, appPermissions, grantLock, installs, deviceOwner), userSetup)
+
+    /** The Device Owner controls behind the configuration's systemUpdate (and later) sections. */
+    @Provides
+    @Singleton
+    fun provideDeviceOwnerControls(
+        @ApplicationContext context: Context,
+        handle: DpmHandle,
+        alerts: AlertNotifier,
+    ): DeviceOwnerControls {
+        val owner = { handle.dpm.isDeviceOwnerApp(context.packageName) }
+        return DeviceOwnerControls(
+            systemUpdate = DpmSystemUpdateControl(handle, owner),
+            screenLock = DpmScreenLockControl(handle, owner, { alerts.promptScreenLock(it) }),
+            appHiding = DpmAppHidingControl(handle, context, owner),
+        )
+    }
 
     /** The one lock for both writers of per-app grant states: the configuration's rules and the kiosk guard. */
     @Provides

@@ -82,6 +82,8 @@ const NOT_MANAGED_LIFTS_MORE = 'On agent 0.7.0 or later, Not managed lifts a blo
 const LOCATION_MORE = 'Do not track collects no location with agent 0.3.4 or later, and the server drops any location an older agent still reports. Last known (passive) reports the location the device already has at each check-in; GPS (fresh fix) asks for a new fix each time (more accurate, more battery).';
 const LOCATION_SERVICES_MORE = 'Needs an Android 11+ Device Owner device; older agents report it unsupported. While managed, the user cannot change the setting. Not managed restores the user setting control but leaves Location services in their current state. This is separate from Location reporting, which controls what MDMesh collects.';
 
+const SYSTEM_UPDATE_MORE = 'Needs a Device Owner device. In a daily window installs updates only between the two times, which may cross midnight (22:00 to 04:00). Postpone holds updates for up to 30 days; Android and the device maker may still install important security updates. Default lifts a policy this configuration set. Some makers ignore the policy for their own updater.';
+
 export const GROUP_ORDER: FieldGroup[] = [
   'Identity', 'Apps', 'Kiosk', 'Kiosk appearance', 'Network', 'Restrictions', 'Enrollment',
   'Security', 'Display', 'Updates', 'Advanced',
@@ -196,11 +198,16 @@ export const CONFIG_FIELDS: FieldDef[] = [
   { key: 'displayStatus', label: 'Show status bar', type: 'switch', group: 'Display', help: 'Legacy launcher status strip (battery, time).' },
 
   // ── Updates ───────────────────────────────────────────────────────────────
-  { key: 'systemUpdateType', label: 'System updates', type: 'enum', group: 'Updates', help: 'When the legacy launcher let Android OS updates install.', options: [
-    { value: 0, label: 'Default' }, { value: 1, label: 'Immediately' }, { value: 2, label: 'Scheduled' }, { value: 3, label: 'Postponed' },
+  { key: 'screenLock', label: 'Screen lock', type: 'enum', group: 'Security', enforced: true, help: 'The lock the phone must have. — (not managed) leaves it to the person.', more: 'Needs a Device Owner device. PIN: at least 6 digits, no repeats or sequences such as 1234. Password: at least 8 characters with letters and digits. While the current lock is weaker the result shows deferred and the phone shows a notification that opens the screen to set one. Choosing — lifts the requirement; the lock the person set stays.', agent: '0.7.0', options: [
+    { value: 'pin6', label: 'PIN, 6 digits or more' }, { value: 'password', label: 'Password, 8 characters or more' },
   ] },
-  { key: 'systemUpdateFrom', label: 'System update from', type: 'time', group: 'Updates', help: 'Start of the system-update window (HH:MM, when Scheduled).' },
-  { key: 'systemUpdateTo', label: 'System update to', type: 'time', group: 'Updates', help: 'End of the system-update window (HH:MM, when Scheduled).' },
+  { key: 'hidePlayStore', wire: 'hiddenApps', label: 'Play Store', type: 'tri', group: 'Security', enforced: true, segments: SHOW_HIDE, help: 'Hide keeps the Play Store installed but invisible: nothing can be installed from it.', more: 'A hidden Play Store also stops updating apps, including Chrome, Android System WebView and Google Play services; update them with the device maker\'s system updates or as MDMesh apps. Not managed shows it again if this configuration hid it.', agent: '0.7.0' },
+  { key: 'hiddenApps', wire: 'hiddenApps', label: 'Other apps to hide', type: 'textarea', group: 'Security', enforced: true, help: 'Package names, one per line, such as com.sec.android.app.samsungapps.', more: 'Hidden apps stay installed with their data but cannot be seen or opened. MDMesh never hides itself, Settings, or the launcher, phone app and keyboard in use, nor an app in this configuration\'s kiosk. Removing a name shows the app again; apps hidden some other way stay hidden.', agent: '0.7.0' },
+  { key: 'systemUpdateType', wire: 'systemUpdate', label: 'System updates', type: 'enum', group: 'Security', enforced: true, help: 'When Android installs OS updates.', more: SYSTEM_UPDATE_MORE, agent: '0.7.0', options: [
+    { value: 0, label: 'Default (not managed)' }, { value: 1, label: 'Automatically' }, { value: 2, label: 'In a daily window' }, { value: 3, label: 'Postpone (up to 30 days)' },
+  ] },
+  { key: 'systemUpdateFrom', label: 'Update window from', type: 'time', group: 'Security', enforced: true, help: 'Start of the daily window, device time (HH:MM, In a daily window).', agent: '0.7.0' },
+  { key: 'systemUpdateTo', label: 'Update window to', type: 'time', group: 'Security', enforced: true, help: 'End of the daily window (HH:MM). It may cross midnight.', agent: '0.7.0' },
   { key: 'scheduleAppUpdate', label: 'Schedule app updates', type: 'switch', group: 'Updates', help: 'Legacy launcher installed app updates only within a time window.' },
   { key: 'appUpdateFrom', label: 'App update from', type: 'time', group: 'Updates', help: 'Start of the app-update window (HH:MM).' },
   { key: 'appUpdateTo', label: 'App update to', type: 'time', group: 'Updates', help: 'End of the app-update window (HH:MM).' },

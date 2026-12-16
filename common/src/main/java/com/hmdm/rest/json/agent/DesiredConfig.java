@@ -37,4 +37,10 @@ public class DesiredConfig {
     private DesiredConnectivity connectivity;
     /** Null for a legacy configuration row; empty means release all managed app permission overrides. */
     private List<DesiredAppPermissions> appPermissions;
+    /** Present = the configuration sets the OS update policy. Absent = not managed (Default). */
+    private DesiredSystemUpdate systemUpdate;
+    /** Present = require this screen lock. Absent = not managed. */
+    private DesiredScreenLock screenLock;
+    /** Present = hide these apps (an empty list shows again what an earlier document hid). Absent = not managed. */
+    private DesiredHiddenApps hiddenApps;
 }

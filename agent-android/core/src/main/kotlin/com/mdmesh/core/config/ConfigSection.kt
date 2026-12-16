@@ -5,6 +5,9 @@ import com.mdmesh.core.store.ConfigStateStore
 import com.mdmesh.policy.AppRuntimePermissions
 import com.mdmesh.policy.PermissionGrantLock
 import com.mdmesh.policy.PolicyOutcome
+import com.mdmesh.policy.apphiding.AppHidingControl
+import com.mdmesh.policy.screenlock.ScreenLockControl
+import com.mdmesh.policy.systemupdate.SystemUpdateControl
 import com.mdmesh.proto.ConfigApplyPayload
 import com.mdmesh.proto.ConfigOutcome
 import kotlinx.coroutines.CancellationException
@@ -118,10 +121,21 @@ fun standardSections(
     appPermissions: AppRuntimePermissions,
     grantLock: PermissionGrantLock,
     installs: PendingInstalls,
+    deviceOwner: DeviceOwnerControls = DeviceOwnerControls(),
 ): List<ConfigSection> = listOf(
     LocationSection(setLocationMode),
     ConnectivitySection(setPowerMode),
     AppPermissionsSection(store, appPermissions, grantLock, installs),
+    SystemUpdateSection(deviceOwner.systemUpdate),
+    ScreenLockSection(deviceOwner.screenLock),
+    HiddenAppsSection(store, deviceOwner.appHiding),
+)
+
+/** The Device Owner controls the configuration sections use; null = not wired (the tests' default): unsupported. */
+class DeviceOwnerControls(
+    val systemUpdate: SystemUpdateControl? = null,
+    val screenLock: ScreenLockControl? = null,
+    val appHiding: AppHidingControl? = null,
 )
 
 /**

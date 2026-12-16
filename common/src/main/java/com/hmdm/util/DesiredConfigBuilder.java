@@ -8,6 +8,9 @@ import com.hmdm.persistence.domain.Configuration;
 import com.hmdm.persistence.domain.RequestUpdatesType;
 import com.hmdm.rest.json.agent.DesiredConfig;
 import com.hmdm.rest.json.agent.DesiredConnectivity;
+import com.hmdm.rest.json.agent.DesiredSystemUpdate;
+import com.hmdm.rest.json.agent.DesiredScreenLock;
+import com.hmdm.rest.json.agent.DesiredHiddenApps;
 import com.hmdm.rest.json.agent.DesiredKiosk;
 import com.hmdm.rest.json.agent.DesiredKioskBackgroundImage;
 import com.hmdm.rest.json.agent.DesiredKioskFeatures;
@@ -83,6 +86,13 @@ public final class DesiredConfigBuilder {
             d.setConnectivity(c);
         }
         d.setAppPermissions(appPermissions(cfg, appList));
+        d.setSystemUpdate(systemUpdate(cfg.getSystemUpdateType(), cfg.getSystemUpdateFrom(), cfg.getSystemUpdateTo()));
+        if (screenLock(cfg.getScreenLock()) != null) {
+            DesiredScreenLock lock = new DesiredScreenLock();
+            lock.setRequire(cfg.getScreenLock());
+            d.setScreenLock(lock);
+        }
+        d.setHiddenApps(hiddenApps(cfg.getHidePlayStore(), cfg.getHiddenApps()));
         // Last, once core's sections are built from cfg, so a contributor can't change them.
         contribute(policies, cfg, Collections.unmodifiableList(appList), contributors);
         d.setRevision(revision(d));
@@ -108,6 +118,85 @@ public final class DesiredConfigBuilder {
             value.setPackageName(entry.getKey()); value.setPermissions(entry.getValue()); result.add(value);
         }
         return result;
+    }
+
+    public static final String PLAY_STORE = "com.android.vending";
+    private static final Pattern PACKAGE = Pattern.compile("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+");
+    /** The most apps one configuration hides. */
+    public static final int MAX_HIDDEN_APPS = 100;
+
+    /** The screen lock a configuration requires ({@code pin6} or {@code password}), or null when not managed. */
+    public static String screenLock(String value) {
+        return "pin6".equals(value) || "password".equals(value) ? value : null;
+    }
+
+    /**
+     * The package names in a configuration's "Other apps to hide" text (one per line; commas and spaces also
+     * separate), in order, without repeats. Null when one isn't a package name.
+     */
+    public static List<String> hiddenPackages(String text) {
+        Set<String> out = new java.util.LinkedHashSet<String>();
+        if (text != null) {
+            for (String p : text.split("[\\s,]+")) {
+                if (p.isEmpty()) continue;
+                if (p.length() > 255 || !PACKAGE.matcher(p).matches()) return null;
+                out.add(p);
+            }
+        }
+        return new ArrayList<String>(out);
+    }
+
+    /**
+     * The hiddenApps section: the Play Store when {@code hidePlayStore} is true, then the other apps, sorted so the
+     * revision doesn't depend on their order. Null (not managed) when the Play Store setting is not managed and no
+     * other app is listed; an empty list when the Play Store is Show and nothing else is listed, so apps an earlier
+     * save hid are shown again.
+     */
+    public static DesiredHiddenApps hiddenApps(Boolean hidePlayStore, String others) {
+        List<String> list = hiddenPackages(others);
+        if (list == null) list = Collections.emptyList();
+        if (hidePlayStore == null && list.isEmpty()) return null;
+        Set<String> packages = new TreeSet<String>(list);
+        if (Boolean.TRUE.equals(hidePlayStore)) packages.add(PLAY_STORE);
+        else if (Boolean.FALSE.equals(hidePlayStore)) packages.remove(PLAY_STORE);
+        DesiredHiddenApps h = new DesiredHiddenApps();
+        h.setPackages(new ArrayList<String>(packages));
+        return h;
+    }
+
+    /** {@code systemUpdateType}: 0 = Default (not managed), 1 = automatic, 2 = in a daily window, 3 = postpone. */
+    public static final int SYSTEM_UPDATE_DEFAULT = 0;
+    public static final int SYSTEM_UPDATE_AUTOMATIC = 1;
+    public static final int SYSTEM_UPDATE_WINDOWED = 2;
+    public static final int SYSTEM_UPDATE_POSTPONE = 3;
+    private static final Pattern HH_MM = Pattern.compile("([01][0-9]|2[0-3]):([0-5][0-9])");
+
+    /**
+     * The System updates section, or null when it is not managed (Default) or can't be sent: a type this server
+     * doesn't know, or a window whose times aren't HH:MM or are equal. Null omits the section, so configurations left
+     * at Default keep their revision. The configuration API refuses the bad cases ({@link #isValidSystemUpdate}).
+     */
+    public static DesiredSystemUpdate systemUpdate(int type, String from, String to) {
+        DesiredSystemUpdate s = new DesiredSystemUpdate();
+        if (type == SYSTEM_UPDATE_AUTOMATIC) s.setPolicy("automatic");
+        else if (type == SYSTEM_UPDATE_POSTPONE) s.setPolicy("postpone");
+        else if (type == SYSTEM_UPDATE_WINDOWED) {
+            Integer start = minutes(from), end = minutes(to);
+            if (start == null || end == null || start.equals(end)) return null;
+            s.setPolicy("windowed"); s.setWindowStart(start); s.setWindowEnd(end);
+        } else return null;
+        return s;
+    }
+
+    /** Whether a configuration's System updates can be applied as saved (Default counts). */
+    public static boolean isValidSystemUpdate(int type, String from, String to) {
+        return type == SYSTEM_UPDATE_DEFAULT || systemUpdate(type, from, to) != null;
+    }
+
+    private static Integer minutes(String hhmm) {
+        if (hhmm == null) return null;
+        java.util.regex.Matcher m = HH_MM.matcher(hhmm.trim());
+        return m.matches() ? Integer.parseInt(m.group(1)) * 60 + Integer.parseInt(m.group(2)) : null;
     }
 
     /**

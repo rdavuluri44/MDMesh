@@ -24,6 +24,12 @@ data class ConfigApplyPayload(
     val connectivity: ConfigConnectivity? = null,
     /** Null = server does not manage app permissions; empty = deliberately release all earlier overrides. */
     val appPermissions: List<ConfigAppPermissions>? = null,
+    /** Present = set the OS update policy; absent = not managed (a policy an earlier document set is cleared). */
+    val systemUpdate: ConfigSystemUpdate? = null,
+    /** Present = require this screen lock; absent = not managed (a requirement an earlier document set is lifted). */
+    val screenLock: ConfigScreenLock? = null,
+    /** Present = hide these apps and show again the ones an earlier document hid; absent = not managed. */
+    val hiddenApps: ConfigHiddenApps? = null,
 )
 
 @Serializable
@@ -31,6 +37,24 @@ data class ConfigLocation(val mode: String = DeviceAction.LOCATION_PASSIVE)
 
 @Serializable
 data class ConfigConnectivity(val mode: String = DeviceAction.POWER_ADAPTIVE)
+
+/**
+ * How the device installs OS updates: `automatic`, `windowed` (between [windowStart] and [windowEnd], minutes after
+ * local midnight; the window may cross midnight) or `postpone` (up to 30 days).
+ */
+@Serializable
+data class ConfigSystemUpdate(
+    val policy: String = "",
+    val windowStart: Int? = null,
+    val windowEnd: Int? = null,
+)
+
+/** The screen lock the device must have: `pin6` (PIN, at least 6 digits) or `password` (at least 8 characters). */
+@Serializable
+data class ConfigScreenLock(val require: String = "")
+
+@Serializable
+data class ConfigHiddenApps(val packages: List<String> = emptyList())
 
 @Serializable
 data class ConfigAppPermissions(
