@@ -1,6 +1,9 @@
 package com.mdmesh.core.action
 
 import android.app.NotificationChannel
+import android.app.PendingIntent
+import android.app.admin.DevicePolicyManager
+import android.content.Intent
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
@@ -25,7 +28,24 @@ class AlertNotifier @Inject constructor(
     private val permission: NotificationPermissionAccess,
 ) : AlertSink {
 
-    override fun show(title: String, body: String): Boolean {
+    override fun show(title: String, body: String): Boolean = post(title, body, null, ALERT_ID)
+
+    /**
+     * Asks the person to set a screen lock that meets the configuration ([requirement] `pin6` or `password`): opens
+     * Android's own screen for it. Android doesn't ask by itself when a Device Owner raises the requirement.
+     */
+    fun promptScreenLock(requirement: String): Boolean {
+        val what = if (requirement == "pin6") "a PIN of at least 6 digits" else "a password of at least 8 characters"
+        val open = PendingIntent.getActivity(
+            context, 0,
+            Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val body = "Your organisation requires $what on this phone. Tap to set it."
+        return post("Set a screen lock", body, open, LOCK_ID)
+    }
+
+    private fun post(title: String, body: String, open: PendingIntent?, id: Int): Boolean {
         permission.ensure()
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -54,14 +74,16 @@ class AlertNotifier @Inject constructor(
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .apply { if (open != null) setContentIntent(open) }
             .build()
-        nm.notify(ALERT_ID, n)
+        nm.notify(id, n)
         return true
     }
 
     private companion object {
         const val CHANNEL = "mdm_alert"
         const val ALERT_ID = 0x4D44 // 'MD'
+        const val LOCK_ID = 0x4D4C // 'ML'
     }
 }
 

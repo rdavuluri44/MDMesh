@@ -29,7 +29,7 @@ Advertised only when the device has a working strategy for it (`CapabilityRegist
 | `gps` | legacy location toggle | 24 | Planned: not advertised. Use `locationServices` for the modern Android Location-services policy. |
 | `mobileData` | mobile data toggle | 24 | Planned: not advertised yet. |
 | `kioskLockTask` | COSU lock-task kiosk | 24 | Planned: not advertised; kiosk commands are ungated (see below). |
-| `passwordComplexity` | password policy | 31 | Planned: not advertised yet. setRequiredPasswordComplexity (setPasswordQuality deprecated @26) |
+| `passwordComplexity` | password policy | 31 | Planned: not advertised yet. setRequiredPasswordComplexity (setPasswordQuality deprecated @26). The config.apply `screenLock` section (fork) sets a quality and minimum length instead, which a Device Owner can still use, since complexity can't require exactly 6 digits. |
 | `systemUpdatePolicy` | OS update windows | 24 | Planned: not advertised yet. |
 | `factoryResetProtection` | FRP policy | 30 | setFactoryResetProtectionPolicy; does not *prevent* a wipe, it decides whether a wiped device demands a Google account. Not implemented. |
 
