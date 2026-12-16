@@ -147,6 +147,10 @@ public final class DesiredConfigBuilder {
         putIfManaged(p, "screenshots", cfg.getDisableScreenshots() == null ? null : !cfg.getDisableScreenshots());
         putIfManaged(p, "factoryReset", cfg.getDisableFactoryReset() == null ? null : !cfg.getDisableFactoryReset());
         putIfManaged(p, "safeBoot", safeBootAllowed(cfg));
+        // false = DISALLOW_MODIFY_ACCOUNTS: no account can be added or removed (on a Google phone, no second account).
+        putIfManaged(p, "modifyAccounts", cfg.getModifyAccounts());
+        // false = DISALLOW_INSTALL_UNKNOWN_SOURCES: no APKs from outside an app store; MDMesh's own installs go on.
+        putIfManaged(p, "unknownSources", cfg.getUnknownSources());
         return p;
     }
 

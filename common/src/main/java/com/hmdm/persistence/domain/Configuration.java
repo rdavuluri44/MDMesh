@@ -141,6 +141,16 @@ public class Configuration implements CustomerData, Serializable {
     private String locationServicesAction;
     @ApiModelProperty("Agent connectivity: null = not managed, adaptive = battery-saver, alwaysOn = always connected (connectivity.mode)")
     private String connectivityMode;
+    @ApiModelProperty("Other apps to hide: package names, one per line (hiddenApps.packages); empty = none")
+    private String hiddenApps;
+    @ApiModelProperty("Play Store: null = not managed, true = hidden, false = shown (hiddenApps)")
+    private Boolean hidePlayStore;
+    @ApiModelProperty("Screen lock: null = not managed, pin6 = a PIN of at least 6 digits, password = at least 8 characters (screenLock.require)")
+    private String screenLock;
+    @ApiModelProperty("Unknown sources: null = not managed, true = allowed, false = blocked (DISALLOW_INSTALL_UNKNOWN_SOURCES; policies.unknownSources)")
+    private Boolean unknownSources;
+    @ApiModelProperty("Accounts: null = not managed, true = allowed, false = blocked (DISALLOW_MODIFY_ACCOUNTS; policies.modifyAccounts)")
+    private Boolean modifyAccounts;
     @ApiModelProperty("Server plugins' and console extensions' data, by namespace (an extension id, or <id>.<name>), each "
             + "a JSON object (com.hmdm.extension.ConfigurationExtensions). A save without it, or with null, keeps what is "
             + "stored; with it, replaces it whole. Only one configuration's GET returns it: the lists leave it out")
@@ -1057,6 +1067,46 @@ public class Configuration implements CustomerData, Serializable {
         this.connectivityMode = connectivityMode;
     }
 
+    public String getHiddenApps() {
+        return hiddenApps;
+    }
+
+    public void setHiddenApps(String hiddenApps) {
+        this.hiddenApps = hiddenApps;
+    }
+
+    public Boolean getHidePlayStore() {
+        return hidePlayStore;
+    }
+
+    public void setHidePlayStore(Boolean hidePlayStore) {
+        this.hidePlayStore = hidePlayStore;
+    }
+
+    public String getScreenLock() {
+        return screenLock;
+    }
+
+    public void setScreenLock(String screenLock) {
+        this.screenLock = screenLock;
+    }
+
+    public Boolean getUnknownSources() {
+        return unknownSources;
+    }
+
+    public void setUnknownSources(Boolean unknownSources) {
+        this.unknownSources = unknownSources;
+    }
+
+    public Boolean getModifyAccounts() {
+        return modifyAccounts;
+    }
+
+    public void setModifyAccounts(Boolean modifyAccounts) {
+        this.modifyAccounts = modifyAccounts;
+    }
+
     public ObjectNode getExtensions() {
         return extensions;
     }
@@ -1163,6 +1213,11 @@ public class Configuration implements CustomerData, Serializable {
         copy.setWifiRadio(getWifiRadio());
         copy.setLocationServices(getLocationServices());
         copy.setConnectivityMode(getConnectivityMode());
+        copy.setHiddenApps(getHiddenApps());
+        copy.setHidePlayStore(getHidePlayStore());
+        copy.setScreenLock(getScreenLock());
+        copy.setUnknownSources(getUnknownSources());
+        copy.setModifyAccounts(getModifyAccounts());
         copy.setExtensions(getExtensions() == null ? null : getExtensions().deepCopy());
 
         return copy;

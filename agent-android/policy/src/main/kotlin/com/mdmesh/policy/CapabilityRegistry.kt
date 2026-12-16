@@ -70,6 +70,8 @@ class CapabilityRegistry(
             ScreenshotsPolicy.CAPABILITY_KEY to { ScreenshotsPolicyFactory.create(handle) },
             restrictionToggle("bluetooth"),
             restrictionToggle("usbStorage"),
+            restrictionToggle("modifyAccounts"),
+            restrictionToggle("unknownSources"),
             FactoryResetPolicy.CAPABILITY_KEY to { FactoryResetPolicyFactory.create(handle, wipeHold, kioskHold) },
             SafeBootPolicy.CAPABILITY_KEY to { SafeBootPolicyFactory.create(handle) },
             WifiRadioPolicy.CAPABILITY_KEY to { WifiRadioPolicyFactory.create(handle, wifiRadio, wifiRadioState) },

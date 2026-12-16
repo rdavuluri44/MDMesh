@@ -40,6 +40,24 @@ class UserRestrictionsTest {
         assertEquals("no_factory_reset", UserRestrictions.DISALLOW_FACTORY_RESET)
         assertEquals("no_safe_boot", UserRestrictions.DISALLOW_SAFE_BOOT)
         assertEquals("no_config_location", UserRestrictions.DISALLOW_CONFIG_LOCATION)
+        assertEquals("no_modify_accounts", UserRestrictions.DISALLOW_MODIFY_ACCOUNTS)
+        assertEquals("no_install_unknown_sources", UserRestrictions.DISALLOW_INSTALL_UNKNOWN_SOURCES)
+    }
+
+    @Test
+    fun `unknownSources maps to the per-user restriction, from API 29 where the kiosk holds the global one`() {
+        assertEquals(
+            setOf(UserRestrictions.DISALLOW_INSTALL_UNKNOWN_SOURCES),
+            UserRestrictions.forKey("unknownSources"),
+        )
+        assertEquals(29, UserRestrictions.minSdkForKey("unknownSources"))
+    }
+
+    @Test
+    fun `modifyAccounts maps to the single DISALLOW_MODIFY_ACCOUNTS restriction, a toggle from the module floor`() {
+        assertEquals(setOf(UserRestrictions.DISALLOW_MODIFY_ACCOUNTS), UserRestrictions.forKey("modifyAccounts"))
+        assertEquals("Accounts", UserRestrictions.TOGGLE_KEYS["modifyAccounts"])
+        assertTrue(UserRestrictions.minSdkForKey("modifyAccounts")!! <= 24)
     }
 
     @Test

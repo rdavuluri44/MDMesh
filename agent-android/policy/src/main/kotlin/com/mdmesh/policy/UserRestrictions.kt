@@ -47,6 +47,8 @@ object UserRestrictions {
     const val DISALLOW_SAFE_BOOT = "no_safe_boot"
     const val DISALLOW_CONFIG_LOCATION = "no_config_location"
     const val DISALLOW_CONFIG_WIFI = "no_config_wifi"
+    const val DISALLOW_MODIFY_ACCOUNTS = "no_modify_accounts"
+    const val DISALLOW_INSTALL_UNKNOWN_SOURCES = "no_install_unknown_sources"
 
     /** API 33. Used by the `wifiRadio` policy (not by [forKey]: it is added only on "off"). */
     const val DISALLOW_CHANGE_WIFI_STATE = "no_change_wifi_state"
@@ -55,7 +57,10 @@ object UserRestrictions {
      * The capability keys that are a [UserRestrictionToggle], with the setting's name for outcome reasons. Their
      * restrictions have no other writer: never one that another policy, the kiosk or the wipe also sets.
      */
-    val TOGGLE_KEYS = mapOf("bluetooth" to "Bluetooth", "usbStorage" to "USB storage")
+    val TOGGLE_KEYS = mapOf(
+        "bluetooth" to "Bluetooth", "usbStorage" to "USB storage", "modifyAccounts" to "Accounts",
+        "unknownSources" to "Unknown sources",
+    )
 
     /**
      * The set of `DISALLOW_*` restriction keys backing a capability, or `null` if
@@ -66,6 +71,8 @@ object UserRestrictions {
         "usbStorage" -> setOf(DISALLOW_USB_FILE_TRANSFER, DISALLOW_MOUNT_PHYSICAL_MEDIA)
         "factoryReset" -> setOf(DISALLOW_FACTORY_RESET)
         "safeBoot" -> setOf(DISALLOW_SAFE_BOOT)
+        "modifyAccounts" -> setOf(DISALLOW_MODIFY_ACCOUNTS)
+        "unknownSources" -> setOf(DISALLOW_INSTALL_UNKNOWN_SOURCES)
         else -> null
     }
 
@@ -80,16 +87,29 @@ object UserRestrictions {
      *    sufficient. It is only *enforced* on a Device/Profile Owner.
      *  - `DISALLOW_SAFE_BOOT` was added in API 23 (M), below the module floor.
      *    It is device-wide, so only a Device Owner can set it.
+     *  - `DISALLOW_MODIFY_ACCOUNTS` exists from API 18, below the module floor. Accounts already on the device stay;
+     *    none can be added or removed while it is set (on a Google phone: no second Google account).
+     *  - `DISALLOW_INSTALL_UNKNOWN_SOURCES` (API 26 for this meaning) blocks installing APKs from anywhere but an app
+     *    store; the Device Owner's own installs are not affected. Advertised from API 29 only: from there the kiosk
+     *    guard holds the `_GLOBALLY` variant instead, so the two never write the same restriction.
      *
      * Plain `Int` literals (not `Build.VERSION_CODES`) so this stays a pure JVM
      * function, unit-testable without the Android `Build` stub. Returns `null`
      * for keys this helper does not own.
      */
+    /** API 18: see [minSdkForKey]. */
+    const val MODIFY_ACCOUNTS_MIN_SDK = 18
+
+    /** API 29 (Q): see [minSdkForKey]. */
+    const val UNKNOWN_SOURCES_MIN_SDK = 29
+
     fun minSdkForKey(capabilityKey: String): Int? = when (capabilityKey) {
         "bluetooth" -> 26
         "usbStorage" -> 21
         "factoryReset" -> 21
         "safeBoot" -> 23
+        "modifyAccounts" -> MODIFY_ACCOUNTS_MIN_SDK
+        "unknownSources" -> UNKNOWN_SOURCES_MIN_SDK
         else -> null
     }
 }

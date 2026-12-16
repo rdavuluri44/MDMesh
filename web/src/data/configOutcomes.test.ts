@@ -13,6 +13,11 @@ describe('outcomeKeyLabel', () => {
   it('names an inverted policy by its field, though its key is not the field’s', () => {
     expect(outcomeKeyLabel('policies.screenshots')).toBe('Screenshots');
     expect(outcomeKeyLabel('policies.factoryReset')).toBe('Factory reset');
+    expect(outcomeKeyLabel('policies.modifyAccounts')).toBe('Accounts');
+    expect(outcomeKeyLabel('policies.unknownSources')).toBe('Unknown sources');
+    expect(outcomeKeyLabel('screenLock')).toBe('Screen lock');
+    expect(outcomeKeyLabel('systemUpdate')).toBe('System updates');
+    expect(outcomeKeyLabel('hiddenApps.com.android.vending')).toBe('Hide app: com.android.vending');
     expect(outcomeKeyLabel('policies.safeBoot')).toBe('Safe Mode');
   });
 

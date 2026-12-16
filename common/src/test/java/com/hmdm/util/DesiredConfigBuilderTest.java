@@ -90,6 +90,90 @@ public class DesiredConfigBuilderTest {
     }
 
     @Test
+    public void accounts_are_sent_only_when_managed() {
+        Configuration c = kioskConfig(); c.setKioskMode(false);
+        String before = build(c, Collections.emptyList()).getRevision();
+        assertFalse("not managed: no key, and the revision is what it was",
+                build(c, Collections.emptyList()).getPolicies().containsKey("modifyAccounts"));
+
+        c.setModifyAccounts(false);
+        assertEquals(Boolean.FALSE, build(c, Collections.emptyList()).getPolicies().get("modifyAccounts"));
+        c.setModifyAccounts(true);
+        assertEquals(Boolean.TRUE, build(c, Collections.emptyList()).getPolicies().get("modifyAccounts"));
+        c.setModifyAccounts(null);
+        assertEquals(before, build(c, Collections.emptyList()).getRevision());
+    }
+
+    @Test
+    public void unknown_sources_are_sent_only_when_managed() {
+        Configuration c = kioskConfig(); c.setKioskMode(false);
+        assertFalse(build(c, Collections.emptyList()).getPolicies().containsKey("unknownSources"));
+        c.setUnknownSources(false);
+        assertEquals(Boolean.FALSE, build(c, Collections.emptyList()).getPolicies().get("unknownSources"));
+    }
+
+    @Test
+    public void system_updates_follow_the_configuration_and_default_sends_nothing() {
+        Configuration c = kioskConfig(); c.setKioskMode(false);
+        String before = build(c, Collections.emptyList()).getRevision();
+        assertNull(build(c, Collections.emptyList()).getSystemUpdate());
+        assertFalse(DesiredConfigBuilder.canonicalJson(build(c, Collections.emptyList())).contains("systemUpdate"));
+
+        c.setSystemUpdateType(1);
+        assertEquals("automatic", build(c, Collections.emptyList()).getSystemUpdate().getPolicy());
+        c.setSystemUpdateType(3);
+        assertEquals("postpone", build(c, Collections.emptyList()).getSystemUpdate().getPolicy());
+
+        c.setSystemUpdateType(2); c.setSystemUpdateFrom("22:00"); c.setSystemUpdateTo("04:30");
+        assertTrue(DesiredConfigBuilder.canonicalJson(build(c, Collections.emptyList()))
+                .contains("\"systemUpdate\":{\"policy\":\"windowed\",\"windowEnd\":270,\"windowStart\":1320}"));
+
+        c.setSystemUpdateType(0);
+        assertEquals("Default keeps the revision", before, build(c, Collections.emptyList()).getRevision());
+    }
+
+    @Test
+    public void screen_lock_is_sent_only_for_a_known_requirement() {
+        Configuration c = kioskConfig(); c.setKioskMode(false);
+        String before = build(c, Collections.emptyList()).getRevision();
+        c.setScreenLock("pin6");
+        assertEquals("pin6", build(c, Collections.emptyList()).getScreenLock().getRequire());
+        c.setScreenLock("password");
+        assertEquals("password", build(c, Collections.emptyList()).getScreenLock().getRequire());
+        c.setScreenLock("face");
+        assertNull(build(c, Collections.emptyList()).getScreenLock());
+        c.setScreenLock(null);
+        assertEquals(before, build(c, Collections.emptyList()).getRevision());
+    }
+
+    @Test
+    public void hidden_apps_combine_the_play_store_and_the_list() {
+        assertNull("not managed", DesiredConfigBuilder.hiddenApps(null, null));
+        assertNull(DesiredConfigBuilder.hiddenApps(null, "  \n "));
+        assertEquals(Collections.singletonList("com.android.vending"),
+                DesiredConfigBuilder.hiddenApps(true, null).getPackages());
+        assertEquals("Show with nothing else: an empty list, so earlier hides are undone",
+                Collections.emptyList(), DesiredConfigBuilder.hiddenApps(false, "").getPackages());
+        assertEquals(java.util.Arrays.asList("com.android.vending", "com.sec.android.app.samsungapps", "org.example.a"),
+                DesiredConfigBuilder.hiddenApps(true, "org.example.a\ncom.sec.android.app.samsungapps, org.example.a")
+                        .getPackages());
+        assertEquals("Show wins over a listed Play Store", Collections.singletonList("org.example.a"),
+                DesiredConfigBuilder.hiddenApps(false, "com.android.vending\norg.example.a").getPackages());
+        assertNull("a bad name is refused", DesiredConfigBuilder.hiddenPackages("org.example.a\nnot a package;"));
+    }
+
+    @Test
+    public void a_window_needs_two_different_hh_mm_times() {
+        assertTrue(DesiredConfigBuilder.isValidSystemUpdate(0, null, null));
+        assertTrue(DesiredConfigBuilder.isValidSystemUpdate(2, "08:00", "17:59"));
+        assertFalse(DesiredConfigBuilder.isValidSystemUpdate(2, "08:00", "08:00"));
+        assertFalse(DesiredConfigBuilder.isValidSystemUpdate(2, "8:00", "17:00"));
+        assertFalse(DesiredConfigBuilder.isValidSystemUpdate(2, "08:00", null));
+        assertFalse(DesiredConfigBuilder.isValidSystemUpdate(2, "24:00", "01:00"));
+        assertFalse(DesiredConfigBuilder.isValidSystemUpdate(4, null, null));
+    }
+
+    @Test
     public void kiosk_recents_and_notifications_need_home() {
         // Android refuses them without Home and the whole kiosk entry fails: dropped, Home never turned on.
         Configuration c = kioskConfig(); c.setKioskHome(null); c.setKioskRecents(true); c.setKioskNotifications(true);

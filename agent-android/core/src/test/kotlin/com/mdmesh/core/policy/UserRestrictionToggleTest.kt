@@ -55,6 +55,25 @@ class UserRestrictionToggleTest {
         assertEquals(emptySet<String>(), access.held)
     }
 
+    @Test fun `Accounts Block adds DISALLOW_MODIFY_ACCOUNTS, Allow and release lift it`() {
+        val access = FakeRestrictionAccess()
+        val toggle = toggle("modifyAccounts", access)
+
+        assertEquals(PolicyOutcome.Applied, toggle.setEnabled(false))
+        assertEquals(setOf("no_modify_accounts"), access.held)
+        assertEquals(PolicyOutcome.Applied, toggle.setEnabled(true))
+        assertEquals(emptySet<String>(), access.held)
+        toggle.setEnabled(false)
+        assertEquals(PolicyOutcome.Applied, toggle.release())
+        assertEquals(emptySet<String>(), access.held)
+    }
+
+    @Test fun `Unknown sources is not offered below API 29, where the kiosk guard writes the same restriction`() {
+        assertNull(UserRestrictionToggle.create("unknownSources", FakeRestrictionAccess(), sdkInt = 28))
+        val toggle = toggle("unknownSources", FakeRestrictionAccess())
+        assertEquals(PolicyOutcome.Applied, toggle.setEnabled(false))
+    }
+
     @Test fun `Block that Android didn't record is deferred, naming the setting and the key`() {
         val access = FakeRestrictionAccess(dropped = setOf(DISALLOW_MOUNT_PHYSICAL_MEDIA))
         val outcome = toggle("usbStorage", access).setEnabled(false)

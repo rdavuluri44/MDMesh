@@ -3440,4 +3440,36 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="26.12.16-configurations-modifyAccounts" author="unformat" context="common">
+        <comment>Column,new: configurations#modifyAccounts. Sent as policies.modifyAccounts in config.apply: false blocks adding and removing accounts (UserManager.DISALLOW_MODIFY_ACCOUNTS). No DEFAULT: NULL = unmanaged, so existing configurations keep their revision.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN modifyAccounts BOOLEAN;</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN modifyAccounts;</rollback>
+    </changeSet>
+
+    <changeSet id="26.12.16-configurations-unknownSources" author="unformat" context="common">
+        <comment>Column,new: configurations#unknownSources. Sent as policies.unknownSources in config.apply: false blocks
+            installing apps from outside an app store (UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES); MDMesh's own
+            installs are not affected. No DEFAULT: NULL = unmanaged, so existing configurations keep their revision.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN unknownSources BOOLEAN;</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN unknownSources;</rollback>
+    </changeSet>
+
+    <changeSet id="26.12.16-configurations-screenLock" author="unformat" context="common">
+        <comment>Column,new: configurations#screenLock. Sent as screenLock.require in config.apply: pin6 or password. No DEFAULT: NULL = unmanaged, so existing configurations keep their revision; the Headwind passwordMode column is not reused, so an old value never starts forcing a lock.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN screenLock VARCHAR(16);</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN screenLock;</rollback>
+    </changeSet>
+
+    <changeSet id="26.12.16-configurations-hidePlayStore" author="unformat" context="common">
+        <comment>Column,new: configurations#hidePlayStore. true sends com.android.vending in hiddenApps.packages of config.apply. No DEFAULT: NULL = unmanaged.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN hidePlayStore BOOLEAN;</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN hidePlayStore;</rollback>
+    </changeSet>
+
+    <changeSet id="26.12.16-configurations-hiddenApps" author="unformat" context="common">
+        <comment>Column,new: configurations#hiddenApps. Package names sent in hiddenApps.packages of config.apply, with com.android.vending when hidePlayStore is true. NULL or empty with hidePlayStore NULL = not managed.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN hiddenApps TEXT;</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN hiddenApps;</rollback>
+    </changeSet>
+
 </databaseChangeLog>

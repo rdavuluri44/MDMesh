@@ -147,6 +147,11 @@ public interface ConfigurationMapper {
             "locationServices=#{locationServices}, " +
             "kioskLockVolume=#{kioskLockVolume}, " +
             "connectivityMode=#{connectivityMode}, " +
+            "hiddenApps=#{hiddenApps}, " +
+            "hidePlayStore=#{hidePlayStore}, " +
+            "screenLock=#{screenLock}, " +
+            "unknownSources=#{unknownSources}, " +
+            "modifyAccounts=#{modifyAccounts}, " +
             "backgroundImageFileId=#{backgroundImageFileId}, " +
             "backgroundImageSha256=#{backgroundImageSha256}, " +
             "backgroundImageFit=#{backgroundImageFit}, " +
