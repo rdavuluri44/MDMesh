@@ -11,6 +11,7 @@ import com.hmdm.rest.json.agent.DesiredConnectivity;
 import com.hmdm.rest.json.agent.DesiredSystemUpdate;
 import com.hmdm.rest.json.agent.DesiredScreenLock;
 import com.hmdm.rest.json.agent.DesiredHiddenApps;
+import com.hmdm.rest.json.agent.DesiredHomeScreen;
 import com.hmdm.rest.json.agent.DesiredKiosk;
 import com.hmdm.rest.json.agent.DesiredKioskBackgroundImage;
 import com.hmdm.rest.json.agent.DesiredKioskFeatures;
@@ -93,6 +94,11 @@ public final class DesiredConfigBuilder {
             d.setScreenLock(lock);
         }
         d.setHiddenApps(hiddenApps(cfg.getHidePlayStore(), cfg.getHiddenApps()));
+        if (homeScreen(cfg.getHomeScreen()) != null && !cfg.isKioskMode()) {
+            DesiredHomeScreen home = new DesiredHomeScreen();
+            home.setLayout(cfg.getHomeScreen());
+            d.setHomeScreen(home);
+        }
         // Last, once core's sections are built from cfg, so a contributor can't change them.
         contribute(policies, cfg, Collections.unmodifiableList(appList), contributors);
         d.setRevision(revision(d));
@@ -129,6 +135,13 @@ public final class DesiredConfigBuilder {
     public static String screenLock(String value) {
         return "pin6".equals(value) || "password".equals(value) ? value : null;
     }
+
+    /** The home screen layout a configuration sets ({@code onePage}), or null when not managed. */
+    public static String homeScreen(String value) {
+        return HOME_ONE_PAGE.equals(value) ? value : null;
+    }
+
+    public static final String HOME_ONE_PAGE = "onePage";
 
     /**
      * The package names in a configuration's "Other apps to hide" text (one per line; commas and spaces also

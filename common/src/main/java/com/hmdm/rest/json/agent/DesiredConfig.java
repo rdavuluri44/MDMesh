@@ -43,4 +43,6 @@ public class DesiredConfig {
     private DesiredScreenLock screenLock;
     /** Present = hide these apps (an empty list shows again what an earlier document hid). Absent = not managed. */
     private DesiredHiddenApps hiddenApps;
+    /** Present = the agent's own home screen in this layout is the persistent HOME. Absent = not managed. */
+    private DesiredHomeScreen homeScreen;
 }

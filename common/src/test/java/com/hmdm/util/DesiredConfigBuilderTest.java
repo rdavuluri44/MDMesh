@@ -147,6 +147,23 @@ public class DesiredConfigBuilderTest {
     }
 
     @Test
+    public void home_screen_is_sent_only_for_one_page_and_never_with_kiosk() {
+        Configuration c = kioskConfig(); c.setKioskMode(false);
+        String before = build(c, Collections.emptyList()).getRevision();
+        c.setHomeScreen("onePage");
+        assertEquals("onePage", build(c, Collections.emptyList()).getHomeScreen().getLayout());
+        assertTrue(DesiredConfigBuilder.canonicalJson(build(c, Collections.emptyList()))
+                .contains("\"homeScreen\":{\"layout\":\"onePage\"}"));
+        c.setKioskMode(true);
+        assertNull("the kiosk has HOME", build(c, Collections.emptyList()).getHomeScreen());
+        c.setKioskMode(false);
+        c.setHomeScreen("grid");
+        assertNull(build(c, Collections.emptyList()).getHomeScreen());
+        c.setHomeScreen(null);
+        assertEquals("Not managed keeps the revision", before, build(c, Collections.emptyList()).getRevision());
+    }
+
+    @Test
     public void hidden_apps_combine_the_play_store_and_the_list() {
         assertNull("not managed", DesiredConfigBuilder.hiddenApps(null, null));
         assertNull(DesiredConfigBuilder.hiddenApps(null, "  \n "));

@@ -150,6 +150,7 @@ public interface ConfigurationMapper {
             "hiddenApps=#{hiddenApps}, " +
             "hidePlayStore=#{hidePlayStore}, " +
             "screenLock=#{screenLock}, " +
+            "homeScreen=#{homeScreen}, " +
             "unknownSources=#{unknownSources}, " +
             "modifyAccounts=#{modifyAccounts}, " +
             "backgroundImageFileId=#{backgroundImageFileId}, " +

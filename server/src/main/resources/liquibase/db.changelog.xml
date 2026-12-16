@@ -3472,4 +3472,10 @@
         <rollback>ALTER TABLE configurations DROP COLUMN hiddenApps;</rollback>
     </changeSet>
 
+    <changeSet id="26.12.16-configurations-homeScreen" author="unformat" context="common">
+        <comment>Column,new: configurations#homeScreen. Sent as homeScreen.layout in config.apply: onePage makes the agent's one-page home (every app on one scrolling page) the persistent HOME. No DEFAULT: NULL = unmanaged (the phone's own launcher), so existing configurations keep their revision.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN homeScreen VARCHAR(16);</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN homeScreen;</rollback>
+    </changeSet>
+
 </databaseChangeLog>

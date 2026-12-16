@@ -130,6 +130,33 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- The one-page home (configuration "Home screen: One page"): every app the person can use on one scrolling
+             page. Not a kiosk. Its own task, so it is never on top of the status screen or the kiosk. -->
+        <activity
+            android:name=".OnePageHomeActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=":onepagehome"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:excludeFromRecents="true"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+
+        <!-- HOME claim of the one-page home, disabled by default. The homeScreen section enables it and pins it as the
+             persistent preferred HOME; Not managed disables it so HOME falls back to the phone's own launcher. -->
+        <activity-alias
+            android:name=".OnePageHomeAlias"
+            android:targetActivity=".OnePageHomeActivity"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Provisioning: choose fully-managed device during DPC setup. -->
         <activity
             android:name=".provisioning.GetProvisioningModeActivity"

@@ -272,6 +272,12 @@ public class ConfigurationResource {
         if (configuration.getScreenLock() != null && DesiredConfigBuilder.screenLock(configuration.getScreenLock()) == null) {
             throw badRequest("screenLock must be pin6, password or null");
         }
+        if (configuration.getHomeScreen() != null && DesiredConfigBuilder.homeScreen(configuration.getHomeScreen()) == null) {
+            throw badRequest("homeScreen must be onePage or null");
+        }
+        if (configuration.getHomeScreen() != null && configuration.isKioskMode()) {
+            throw badRequest("homeScreen can't be set while kiosk mode is on: the kiosk has the home screen");
+        }
         java.util.List<String> hidden = DesiredConfigBuilder.hiddenPackages(configuration.getHiddenApps());
         if (hidden == null || hidden.size() > DesiredConfigBuilder.MAX_HIDDEN_APPS) {
             throw badRequest("hiddenApps must be at most " + DesiredConfigBuilder.MAX_HIDDEN_APPS

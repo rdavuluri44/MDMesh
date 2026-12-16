@@ -6,6 +6,7 @@ import com.mdmesh.policy.AppRuntimePermissions
 import com.mdmesh.policy.PermissionGrantLock
 import com.mdmesh.policy.PolicyOutcome
 import com.mdmesh.policy.apphiding.AppHidingControl
+import com.mdmesh.policy.homescreen.HomeScreenControl
 import com.mdmesh.policy.screenlock.ScreenLockControl
 import com.mdmesh.policy.systemupdate.SystemUpdateControl
 import com.mdmesh.proto.ConfigApplyPayload
@@ -129,6 +130,7 @@ fun standardSections(
     SystemUpdateSection(deviceOwner.systemUpdate),
     ScreenLockSection(deviceOwner.screenLock),
     HiddenAppsSection(store, deviceOwner.appHiding),
+    HomeScreenSection(deviceOwner.homeScreen),
 )
 
 /** The Device Owner controls the configuration sections use; null = not wired (the tests' default): unsupported. */
@@ -136,6 +138,7 @@ class DeviceOwnerControls(
     val systemUpdate: SystemUpdateControl? = null,
     val screenLock: ScreenLockControl? = null,
     val appHiding: AppHidingControl? = null,
+    val homeScreen: HomeScreenControl? = null,
 )
 
 /**

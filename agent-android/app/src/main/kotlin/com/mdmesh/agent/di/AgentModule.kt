@@ -39,6 +39,7 @@ import com.mdmesh.core.config.standardSections
 import com.mdmesh.core.config.DeviceOwnerControls
 import com.mdmesh.policy.apphiding.DpmAppHidingControl
 import com.mdmesh.policy.screenlock.DpmScreenLockControl
+import com.mdmesh.policy.homescreen.DpmHomeScreenControl
 import com.mdmesh.policy.systemupdate.DpmSystemUpdateControl
 import com.mdmesh.core.location.LocationModeStore
 import com.mdmesh.core.power.PowerModeStore
@@ -561,6 +562,11 @@ object AgentModule {
             systemUpdate = DpmSystemUpdateControl(handle, owner),
             screenLock = DpmScreenLockControl(handle, owner, { alerts.promptScreenLock(it) }),
             appHiding = DpmAppHidingControl(handle, context, owner),
+            homeScreen = DpmHomeScreenControl(
+                handle, context, owner,
+                ComponentName(context.packageName, "com.mdmesh.agent.OnePageHomeAlias"),
+                kioskHomeAlias(context),
+            ),
         )
     }
 

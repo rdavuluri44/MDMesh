@@ -30,6 +30,8 @@ data class ConfigApplyPayload(
     val screenLock: ConfigScreenLock? = null,
     /** Present = hide these apps and show again the ones an earlier document hid; absent = not managed. */
     val hiddenApps: ConfigHiddenApps? = null,
+    /** Present = the agent's own home screen in this layout is HOME; absent = not managed (the phone's own launcher). */
+    val homeScreen: ConfigHomeScreen? = null,
 )
 
 @Serializable
@@ -52,6 +54,10 @@ data class ConfigSystemUpdate(
 /** The screen lock the device must have: `pin6` (PIN, at least 6 digits) or `password` (at least 8 characters). */
 @Serializable
 data class ConfigScreenLock(val require: String = "")
+
+/** The agent's home screen: `onePage` (every app the person can use on one scrolling page). */
+@Serializable
+data class ConfigHomeScreen(val layout: String = "")
 
 @Serializable
 data class ConfigHiddenApps(val packages: List<String> = emptyList())
