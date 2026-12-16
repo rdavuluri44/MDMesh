@@ -12,6 +12,7 @@ import com.hmdm.rest.json.agent.DesiredSystemUpdate;
 import com.hmdm.rest.json.agent.DesiredScreenLock;
 import com.hmdm.rest.json.agent.DesiredHiddenApps;
 import com.hmdm.rest.json.agent.DesiredHomeScreen;
+import com.hmdm.rest.json.agent.DesiredWallpaper;
 import com.hmdm.rest.json.agent.DesiredKiosk;
 import com.hmdm.rest.json.agent.DesiredKioskBackgroundImage;
 import com.hmdm.rest.json.agent.DesiredKioskFeatures;
@@ -99,6 +100,12 @@ public final class DesiredConfigBuilder {
             home.setLayout(cfg.getHomeScreen());
             d.setHomeScreen(home);
         }
+        String colour = wallpaperColor(cfg.getWallpaperColor());
+        if (colour != null) {
+            DesiredWallpaper wallpaper = new DesiredWallpaper();
+            wallpaper.setColor(colour);
+            d.setWallpaper(wallpaper);
+        }
         // Last, once core's sections are built from cfg, so a contributor can't change them.
         contribute(policies, cfg, Collections.unmodifiableList(appList), contributors);
         d.setRevision(revision(d));
@@ -142,6 +149,12 @@ public final class DesiredConfigBuilder {
     }
 
     public static final String HOME_ONE_PAGE = "onePage";
+    private static final Pattern RGB = Pattern.compile("#[0-9A-Fa-f]{6}");
+
+    /** A configuration's Background colour as {@code #RRGGBB} in capitals, or null when not managed or not a colour. */
+    public static String wallpaperColor(String value) {
+        return value != null && RGB.matcher(value).matches() ? value.toUpperCase(java.util.Locale.ROOT) : null;
+    }
 
     /**
      * The package names in a configuration's "Other apps to hide" text (one per line; commas and spaces also

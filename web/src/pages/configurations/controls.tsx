@@ -165,6 +165,7 @@ export function FieldControl({ def, value, stored, onChange, disabled, labelId, 
           aria-label={def.label}
           value={value ? String(value) : null}
           disabled={disabled}
+          defaultLabel={def.kioskOnly ? undefined : 'Not managed'}
           onChange={(v) => onChange(v)}
         />
       );

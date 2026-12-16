@@ -147,6 +147,8 @@ public class Configuration implements CustomerData, Serializable {
     private Boolean hidePlayStore;
     @ApiModelProperty("Home screen: null = not managed (the phone's own launcher), onePage = the agent's one-page home with every app (homeScreen.layout)")
     private String homeScreen;
+    @ApiModelProperty("Background colour: null = not managed, #RRGGBB = the one-page home's background and the system wallpaper of the home and lock screens (wallpaper.color)")
+    private String wallpaperColor;
     @ApiModelProperty("Screen lock: null = not managed, pin6 = a PIN of at least 6 digits, password = at least 8 characters (screenLock.require)")
     private String screenLock;
     @ApiModelProperty("Unknown sources: null = not managed, true = allowed, false = blocked (DISALLOW_INSTALL_UNKNOWN_SOURCES; policies.unknownSources)")
@@ -1093,6 +1095,14 @@ public class Configuration implements CustomerData, Serializable {
         this.homeScreen = homeScreen;
     }
 
+    public String getWallpaperColor() {
+        return wallpaperColor;
+    }
+
+    public void setWallpaperColor(String wallpaperColor) {
+        this.wallpaperColor = wallpaperColor;
+    }
+
     public String getScreenLock() {
         return screenLock;
     }
@@ -1227,6 +1237,7 @@ public class Configuration implements CustomerData, Serializable {
         copy.setHidePlayStore(getHidePlayStore());
         copy.setScreenLock(getScreenLock());
         copy.setHomeScreen(getHomeScreen());
+        copy.setWallpaperColor(getWallpaperColor());
         copy.setUnknownSources(getUnknownSources());
         copy.setModifyAccounts(getModifyAccounts());
         copy.setExtensions(getExtensions() == null ? null : getExtensions().deepCopy());

@@ -85,7 +85,7 @@ class OnePageHomeActivity : ComponentActivity() {
             setPadding(side, views.dp(TOP_DP), side, views.dp(BOTTOM_DP))
         }
         val page = ScrollView(this).apply {
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            layoutParams = ViewGroup.LayoutParams(MATCH, MATCH)
             setBackgroundColor(pageColour)
             overScrollMode = View.OVER_SCROLL_NEVER
             addView(grid)
@@ -133,6 +133,7 @@ class OnePageHomeActivity : ComponentActivity() {
 
     private companion object {
         val ICON = IconSize.SMALL
+        const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val CELL_INSET_DP = 8
         const val TOP_DP = 24
         const val BOTTOM_DP = 24

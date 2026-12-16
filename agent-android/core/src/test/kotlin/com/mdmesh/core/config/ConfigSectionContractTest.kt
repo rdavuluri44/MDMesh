@@ -95,7 +95,10 @@ class ConfigSectionContractTest {
     @Test fun `the sections run as location, connectivity, app permissions, then the Device Owner controls`() {
         val sections = standardSections({}, {}, store, permissions, PermissionGrantLock(), PendingInstalls())
         assertEquals(
-            listOf("location", "connectivity", "appPermissions", "systemUpdate", "screenLock", "hiddenApps", "homeScreen"),
+            listOf(
+                "location", "connectivity", "appPermissions", "systemUpdate", "screenLock", "hiddenApps", "homeScreen",
+                "wallpaper",
+            ),
             sections.map { it.name },
         )
     }

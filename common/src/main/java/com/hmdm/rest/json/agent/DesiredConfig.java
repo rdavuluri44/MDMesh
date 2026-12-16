@@ -45,4 +45,6 @@ public class DesiredConfig {
     private DesiredHiddenApps hiddenApps;
     /** Present = the agent's own home screen in this layout is the persistent HOME. Absent = not managed. */
     private DesiredHomeScreen homeScreen;
+    /** Present = this solid colour on the home and lock screens and behind the one-page home. Absent = not managed. */
+    private DesiredWallpaper wallpaper;
 }

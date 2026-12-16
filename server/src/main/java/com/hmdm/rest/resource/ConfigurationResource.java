@@ -278,6 +278,11 @@ public class ConfigurationResource {
         if (configuration.getHomeScreen() != null && configuration.isKioskMode()) {
             throw badRequest("homeScreen can't be set while kiosk mode is on: the kiosk has the home screen");
         }
+        if (configuration.getWallpaperColor() != null) {
+            String colour = DesiredConfigBuilder.wallpaperColor(configuration.getWallpaperColor().trim());
+            if (colour == null) throw badRequest("wallpaperColor must be a colour as #RRGGBB, or null");
+            configuration.setWallpaperColor(colour);
+        }
         java.util.List<String> hidden = DesiredConfigBuilder.hiddenPackages(configuration.getHiddenApps());
         if (hidden == null || hidden.size() > DesiredConfigBuilder.MAX_HIDDEN_APPS) {
             throw badRequest("hiddenApps must be at most " + DesiredConfigBuilder.MAX_HIDDEN_APPS

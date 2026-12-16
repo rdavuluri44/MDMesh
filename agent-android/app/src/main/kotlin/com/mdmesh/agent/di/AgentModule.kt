@@ -40,6 +40,7 @@ import com.mdmesh.core.config.DeviceOwnerControls
 import com.mdmesh.policy.apphiding.DpmAppHidingControl
 import com.mdmesh.policy.screenlock.DpmScreenLockControl
 import com.mdmesh.policy.homescreen.DpmHomeScreenControl
+import com.mdmesh.policy.wallpaper.AndroidWallpaperControl
 import com.mdmesh.policy.systemupdate.DpmSystemUpdateControl
 import com.mdmesh.core.location.LocationModeStore
 import com.mdmesh.core.power.PowerModeStore
@@ -567,6 +568,7 @@ object AgentModule {
                 ComponentName(context.packageName, "com.mdmesh.agent.OnePageHomeAlias"),
                 kioskHomeAlias(context),
             ),
+            wallpaper = AndroidWallpaperControl(context),
         )
     }
 

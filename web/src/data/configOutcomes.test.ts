@@ -17,6 +17,8 @@ describe('outcomeKeyLabel', () => {
     expect(outcomeKeyLabel('policies.unknownSources')).toBe('Unknown sources');
     expect(outcomeKeyLabel('screenLock')).toBe('Screen lock');
     expect(outcomeKeyLabel('homeScreen')).toBe('Home screen');
+    expect(outcomeKeyLabel('wallpaper.home')).toBe('Background colour: home screen');
+    expect(outcomeKeyLabel('wallpaper.lock')).toBe('Background colour: lock screen');
     expect(outcomeKeyLabel('systemUpdate')).toBe('System updates');
     expect(outcomeKeyLabel('hiddenApps.com.android.vending')).toBe('Hide app: com.android.vending');
     expect(outcomeKeyLabel('policies.safeBoot')).toBe('Safe Mode');

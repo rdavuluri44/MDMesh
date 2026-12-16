@@ -164,6 +164,22 @@ public class DesiredConfigBuilderTest {
     }
 
     @Test
+    public void wallpaper_colour_is_sent_in_capitals_only_for_a_colour() {
+        Configuration c = kioskConfig(); c.setKioskMode(false);
+        String before = build(c, Collections.emptyList()).getRevision();
+        c.setWallpaperColor("#2e2e2e");
+        assertEquals("#2E2E2E", build(c, Collections.emptyList()).getWallpaper().getColor());
+        assertTrue(DesiredConfigBuilder.canonicalJson(build(c, Collections.emptyList()))
+                .contains("\"wallpaper\":{\"color\":\"#2E2E2E\"}"));
+        for (String bad : new String[] {"2E2E2E", "#2E2E2", "#2E2E2E2E", "#GGGGGG", "grey", ""}) {
+            c.setWallpaperColor(bad);
+            assertNull(bad, build(c, Collections.emptyList()).getWallpaper());
+        }
+        c.setWallpaperColor(null);
+        assertEquals("Not managed keeps the revision", before, build(c, Collections.emptyList()).getRevision());
+    }
+
+    @Test
     public void hidden_apps_combine_the_play_store_and_the_list() {
         assertNull("not managed", DesiredConfigBuilder.hiddenApps(null, null));
         assertNull(DesiredConfigBuilder.hiddenApps(null, "  \n "));

@@ -38,33 +38,39 @@ class DpmHomeScreenControl(
     private val kioskHome: ComponentName,
 ) : HomeScreenControl {
 
-    override fun set(layout: String): PolicyOutcome {
-        if (layout != HomeScreenControl.ONE_PAGE || !isDeviceOwner()) return PolicyOutcome.Unsupported
-        if (enabled(kioskHome)) return PolicyOutcome.Deferred("Home screen: kiosk mode has the home screen")
-        return runCatching {
-            setEnabled(home, true)
-            if (resolvedHome() != home) handle.dpm.addPersistentPreferredActivity(handle.admin, homeFilter(), home)
-            val now = resolvedHome()
-            if (now == home) {
-                PolicyOutcome.Applied
-            } else {
-                PolicyOutcome.Failed("Home screen: Android still opens ${now?.flattenToShortString() ?: "nothing"} for Home")
-            }
-        }.getOrElse { PolicyOutcome.Failed(it.message ?: "addPersistentPreferredActivity failed") }
+    override fun set(layout: String): PolicyOutcome = when {
+        layout != HomeScreenControl.ONE_PAGE || !isDeviceOwner() -> PolicyOutcome.Unsupported
+        enabled(kioskHome) -> PolicyOutcome.Deferred("Home screen: kiosk mode has the home screen")
+        else -> runCatching { claim() }.getOrElse { PolicyOutcome.Failed(it.message ?: "claiming HOME failed") }
+    }
+
+    private fun claim(): PolicyOutcome {
+        setEnabled(home, true)
+        if (resolvedHome() != home) handle.dpm.addPersistentPreferredActivity(handle.admin, homeFilter(), home)
+        val now = resolvedHome()
+        return if (now == home) {
+            PolicyOutcome.Applied
+        } else {
+            PolicyOutcome.Failed("Home screen: Android still opens ${now?.flattenToShortString() ?: "nothing"}")
+        }
     }
 
     override fun clear(): PolicyOutcome {
         if (!isDeviceOwner()) return PolicyOutcome.Unsupported
         return runCatching {
-            if (!enabled(kioskHome)) handle.dpm.clearPackagePersistentPreferredActivities(handle.admin, home.packageName)
+            if (!enabled(kioskHome)) {
+                handle.dpm.clearPackagePersistentPreferredActivities(handle.admin, home.packageName)
+            }
             setEnabled(home, false)
             PolicyOutcome.Applied
         }.getOrElse { PolicyOutcome.Failed(it.message ?: "clearing the home screen failed") }
     }
 
-    private fun resolvedHome(): ComponentName? =
-        context.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-            PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.let { ComponentName(it.packageName, it.name) }
+    private fun resolvedHome(): ComponentName? {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val info = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+        return info?.let { ComponentName(it.packageName, it.name) }
+    }
 
     private fun enabled(component: ComponentName): Boolean = runCatching {
         context.packageManager.getComponentEnabledSetting(component) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
@@ -72,7 +78,11 @@ class DpmHomeScreenControl(
 
     /** Only a change: each write announces a HOME change (#344). */
     private fun setEnabled(component: ComponentName, on: Boolean) {
-        val state = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        val state = if (on) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } else {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        }
         val pm = context.packageManager
         if (pm.getComponentEnabledSetting(component) != state) {
             pm.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)

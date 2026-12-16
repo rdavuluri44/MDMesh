@@ -30,8 +30,10 @@ data class ConfigApplyPayload(
     val screenLock: ConfigScreenLock? = null,
     /** Present = hide these apps and show again the ones an earlier document hid; absent = not managed. */
     val hiddenApps: ConfigHiddenApps? = null,
-    /** Present = the agent's own home screen in this layout is HOME; absent = not managed (the phone's own launcher). */
+    /** Present = the agent's own home screen in this layout is HOME; absent = not managed (the phone's launcher). */
     val homeScreen: ConfigHomeScreen? = null,
+    /** Present = this solid colour as the home and lock screen wallpaper; absent = not managed (left as it is). */
+    val wallpaper: ConfigWallpaper? = null,
 )
 
 @Serializable
@@ -58,6 +60,10 @@ data class ConfigScreenLock(val require: String = "")
 /** The agent's home screen: `onePage` (every app the person can use on one scrolling page). */
 @Serializable
 data class ConfigHomeScreen(val layout: String = "")
+
+/** A solid wallpaper colour, `#RRGGBB`, also the one-page home's background. */
+@Serializable
+data class ConfigWallpaper(val color: String = "")
 
 @Serializable
 data class ConfigHiddenApps(val packages: List<String> = emptyList())
