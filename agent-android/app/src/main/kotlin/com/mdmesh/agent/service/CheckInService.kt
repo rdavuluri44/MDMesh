@@ -228,6 +228,13 @@ class CheckInService : LifecycleService() {
             .setSmallIcon(R.drawable.ic_stat_mdmesh)
             .setColor(ContextCompat.getColor(this, R.color.mdm_notification_ink))
             .setOngoing(true)
+            // As quiet as Android allows for a foreground service: no sound, vibration, pop-up, time, badge or
+            // lock-screen entry; it sits collapsed among the silent notifications.
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setShowWhen(false)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
 
         // specialUse on 34+ (allowed from BOOT_COMPLETED, unlike dataSync on Android 15);
@@ -246,16 +253,28 @@ class CheckInService : LifecycleService() {
         )
     }
 
+    /**
+     * The service's channel: lowest importance (Android may raise a foreground service's channel to low, which is still
+     * silent and collapsed), no badge, not on the lock screen. Android keeps an existing
+     * channel's importance, so the quieter channel has a new id and the old one is deleted.
+     */
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (manager.getNotificationChannel(OLD_CHANNEL_ID) != null) manager.deleteNotificationChannel(OLD_CHANNEL_ID)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
                     getString(R.string.checkin_notification_channel),
-                    NotificationManager.IMPORTANCE_LOW,
-                ),
+                    NotificationManager.IMPORTANCE_MIN,
+                ).apply {
+                    setShowBadge(false)
+                    lockscreenVisibility = Notification.VISIBILITY_SECRET
+                    setSound(null, null)
+                    enableVibration(false)
+                    enableLights(false)
+                },
             )
         }
     }
@@ -274,7 +293,10 @@ class CheckInService : LifecycleService() {
         private const val EXTRA_FROM_HEARTBEAT = "com.mdmesh.agent.extra.FROM_HEARTBEAT"
 
         private const val TAG = "CheckInService"
-        private const val CHANNEL_ID = "mdm_checkin"
+        private const val CHANNEL_ID = "mdm_checkin_quiet"
+
+        /** The service's channel before 0.7.0-unformat.3 (low importance); deleted on start. */
+        private const val OLD_CHANNEL_ID = "mdm_checkin"
         private const val NOTIFICATION_ID = 1001
 
         /** Post-(re)start window during which the socket is held regardless of power mode. */

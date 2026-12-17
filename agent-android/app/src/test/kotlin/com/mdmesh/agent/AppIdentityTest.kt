@@ -45,7 +45,9 @@ class AppIdentityTest {
 
     @Test fun `notification channel ids are unchanged`() {
         val service = read("app/src/main/kotlin/com/mdmesh/agent/service/CheckInService.kt")
-        assertTrue(service.contains("CHANNEL_ID = \"mdm_checkin\""))
+        // The service's channel moved to a quieter one on purpose; the old id is deleted, never reused.
+        assertTrue(service.contains("CHANNEL_ID = \"mdm_checkin_quiet\""))
+        assertTrue(service.contains("OLD_CHANNEL_ID = \"mdm_checkin\""))
         val alerts = read("core/src/main/kotlin/com/mdmesh/core/action/AlertNotifier.kt")
         assertTrue(alerts.contains("CHANNEL = \"mdm_alert\""))
     }

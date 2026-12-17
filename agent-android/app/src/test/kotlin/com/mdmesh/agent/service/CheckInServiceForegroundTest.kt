@@ -1,12 +1,16 @@
 package com.mdmesh.agent.service
 
 import android.app.ForegroundServiceStartNotAllowedException
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,5 +42,22 @@ class CheckInServiceForegroundTest {
         assertEquals(Service.START_STICKY, service.onStartCommand(intent, 0, 1))
         assertFalse(shadowOf(service).isStoppedBySelf)
         assertNotNull(shadowOf(service).lastForegroundNotification)
+    }
+
+    @Test fun `the foreground notification is as quiet as Android allows`() {
+        val manager = service.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel("mdm_checkin", "old", NotificationManager.IMPORTANCE_LOW))
+        service.onStartCommand(intent, 0, 1)
+        assertNull(manager.getNotificationChannel("mdm_checkin"))
+        val channel = manager.getNotificationChannel("mdm_checkin_quiet")
+        assertEquals(NotificationManager.IMPORTANCE_MIN, channel.importance)
+        assertFalse(channel.canShowBadge())
+        assertEquals(Notification.VISIBILITY_SECRET, channel.lockscreenVisibility)
+        val n = shadowOf(service).lastForegroundNotification
+        assertEquals("mdm_checkin_quiet", n.channelId)
+        assertEquals(Notification.VISIBILITY_SECRET, n.visibility)
+        @Suppress("DEPRECATION")
+        assertEquals(Notification.PRIORITY_MIN, n.priority)
+        assertFalse(n.extras.getBoolean(Notification.EXTRA_SHOW_WHEN, true))
     }
 }

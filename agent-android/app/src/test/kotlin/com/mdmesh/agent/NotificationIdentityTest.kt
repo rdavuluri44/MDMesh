@@ -7,7 +7,8 @@ import java.io.File
 
 /**
  * Notifications and the launcher icon. Channels keep their ids and importance (Android ignores a new importance on
- * an existing channel, so changing it would only make new and updated devices differ); status bar icons are
+ * an existing channel, so changing it would only make new and updated devices differ; the service's channel was
+ * moved to a new id at the lowest importance for that reason); status bar icons are
  * monochrome (Android draws only their alpha), and the launcher icon has a themed-icon layer.
  */
 class NotificationIdentityTest {
@@ -22,7 +23,7 @@ class NotificationIdentityTest {
     private val alerts by lazy { read("core/src/main/kotlin/com/mdmesh/core/action/AlertNotifier.kt") }
 
     @Test fun `channels keep their importance and names`() {
-        assertTrue(service.contains("NotificationManager.IMPORTANCE_LOW"))
+        assertTrue(service.contains("NotificationManager.IMPORTANCE_MIN"))
         assertTrue(alerts.contains("NotificationManager.IMPORTANCE_HIGH"))
         assertEquals("Device management", StringsXml["checkin_notification_channel"])
         assertEquals("Device management active", StringsXml["checkin_notification_title"])
