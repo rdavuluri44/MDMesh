@@ -5,10 +5,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
+import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
@@ -23,6 +26,7 @@ import com.mdmesh.agent.ui.KioskPalette
 import com.mdmesh.agent.ui.KioskViews
 import com.mdmesh.agent.ui.SystemBars
 import com.mdmesh.policy.homescreen.HomeLook
+import com.mdmesh.policy.homescreen.HomeRows
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -30,9 +34,10 @@ import kotlinx.coroutines.withContext
 import java.text.Collator
 
 /**
- * The one-page home (configuration "Home screen: One page"): every app the person can use, icon and name, in
- * alphabetical order, on one scrolling page, on the configuration's background colour. Nothing else: no search,
- * widgets, folders or texts of its own. Not a kiosk: a tap opens the app normally, and Back, Home and Recents work as
+ * The one-page home (configuration "Home screen: One page"): every app the person can use, icon and name, on one
+ * scrolling page, on the configuration's background colour. Without a Home layout the apps go in alphabetical order
+ * from the top; with one, in its rows from the bottom of the screen up (HomeRows), the apps it doesn't name after them
+ * in alphabetical order. Nothing else: no search, widgets, folders or texts of its own. Not a kiosk: a tap opens the app normally, and Back, Home and Recents work as
  * usual. Apps hidden by the configuration are not launchable, so they are not shown.
  */
 class OnePageHomeActivity : ComponentActivity() {
@@ -40,12 +45,22 @@ class OnePageHomeActivity : ComponentActivity() {
     private lateinit var loader: KioskAppLoader
     private lateinit var views: KioskViews
     private lateinit var grid: AppGridLayout
+    private lateinit var page: ScrollView
+    private lateinit var rowsView: LinearLayout
     private var pageColour = 0
+    private var shownApps: List<KioskApp> = emptyList()
+    private var columns = 0
     private var iconPx = 0
     private var load: Job? = null
 
     private val packagesChanged = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = reload()
+    }
+
+    /** The configuration changed the Home layout or the colour while the page is open. */
+    private val lookChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        if (HomeLook.background(this) != pageColour) build()
+        reload()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,10 +81,12 @@ class OnePageHomeActivity : ComponentActivity() {
             addDataScheme("package")
         }
         ContextCompat.registerReceiver(this, packagesChanged, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        HomeLook.prefs(this).registerOnSharedPreferenceChangeListener(lookChanged)
         reload()
     }
 
     override fun onStop() {
+        HomeLook.prefs(this).unregisterOnSharedPreferenceChangeListener(lookChanged)
         runCatching { unregisterReceiver(packagesChanged) }
         load?.cancel()
         super.onStop()
@@ -84,16 +101,28 @@ class OnePageHomeActivity : ComponentActivity() {
         // colour, not white.
         @Suppress("DEPRECATION")
         setTaskDescription(ActivityManager.TaskDescription(null, null, pageColour))
-        grid = AppGridLayout(this).apply {
-            slotPx = views.dp(GridColumns.slotDp(ICON.dp, resources.configuration.fontScale))
-            val side = views.gutter - views.dp(CELL_INSET_DP)
-            setPadding(side, views.dp(TOP_DP), side, views.dp(BOTTOM_DP))
+        grid = rowGrid().apply { setPadding(paddingLeft, views.dp(TOP_DP), paddingRight, views.dp(BOTTOM_DP)) }
+        // The Home layout's rows, at the bottom of the page (fillViewport: the column is at least the screen's height).
+        rowsView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.BOTTOM
+            setPadding(0, views.dp(TOP_DP), 0, views.dp(BOTTOM_DP))
+            visibility = View.GONE
+            addOnLayoutChangeListener { v, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) fitColumns(v.width)
+            }
         }
-        val page = ScrollView(this).apply {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(grid, LinearLayout.LayoutParams(MATCH, WRAP))
+            addView(rowsView, LinearLayout.LayoutParams(MATCH, 0, 1f))
+        }
+        page = ScrollView(this).apply {
             layoutParams = ViewGroup.LayoutParams(MATCH, MATCH)
             setBackgroundColor(pageColour)
             overScrollMode = View.OVER_SCROLL_NEVER
-            addView(grid)
+            isFillViewport = true
+            addView(content, ViewGroup.LayoutParams(MATCH, MATCH))
         }
         setContentView(page)
         SystemBars.edgeToEdge(this, page, pageColour)
@@ -109,13 +138,56 @@ class OnePageHomeActivity : ComponentActivity() {
         }
     }
 
+    /** One grid: the whole page without a Home layout, or one row of it. */
+    private fun rowGrid() = AppGridLayout(this).apply {
+        slotPx = views.dp(GridColumns.slotDp(ICON.dp, resources.configuration.fontScale))
+        val side = views.gutter - views.dp(CELL_INSET_DP)
+        setPadding(side, 0, side, 0)
+    }
+
     private fun show(apps: List<KioskApp>) {
-        grid.submit(
+        shownApps = apps
+        val layout = HomeLook.rows(this)
+        if (layout.isEmpty()) {
+            rowsView.removeAllViews()
+            rowsView.visibility = View.GONE
+            grid.visibility = View.VISIBLE
+            fill(grid, apps)
+            return
+        }
+        grid.visibility = View.GONE
+        rowsView.visibility = View.VISIBLE
+        fill(grid, emptyList())
+        val width = rowsView.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        columns = columnsFor(width)
+        val byPackage = apps.associateBy { it.packageName }
+        val rows = HomeRows.arrange(apps.map { it.packageName }, layout, columns)
+        rowsView.removeAllViews()
+        // Top row first on screen: the layout's first row is the bottom one.
+        rows.asReversed().forEach { row ->
+            rowsView.addView(rowGrid().also { fill(it, row.mapNotNull(byPackage::get)) }, LinearLayout.LayoutParams(MATCH, WRAP))
+        }
+        page.post { page.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun fill(target: AppGridLayout, apps: List<KioskApp>) {
+        target.submit(
             apps,
             key = { it.packageName },
             create = { app -> views.appCell(iconPx).apply { setOnClickListener { open(app.packageName) } } },
             bind = views::bindAppCell,
         )
+    }
+
+    /** As many columns as one row's grid fits in [width]. */
+    private fun columnsFor(width: Int): Int {
+        val side = views.gutter - views.dp(CELL_INSET_DP)
+        return GridColumns.fit(width - 2 * side, views.dp(GridColumns.slotDp(ICON.dp, resources.configuration.fontScale)))
+    }
+
+    /** A width change (rotation, split screen) can change how many apps fit in a row. */
+    private fun fitColumns(width: Int) {
+        if (width > 0 && HomeLook.rows(this).isNotEmpty() && columnsFor(width) != columns) show(shownApps)
     }
 
     /** Every package with a launcher entry the person can open (hidden apps have none), except this agent. */
@@ -145,6 +217,7 @@ class OnePageHomeActivity : ComponentActivity() {
 
         private val ICON = IconSize.SMALL
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         private const val CELL_INSET_DP = 8
         private const val TOP_DP = 24
         private const val BOTTOM_DP = 24

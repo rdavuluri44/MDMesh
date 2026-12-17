@@ -153,6 +153,7 @@ public interface ConfigurationMapper {
             "homeScreen=#{homeScreen}, " +
             "wallpaperColor=#{wallpaperColor}, " +
             "organisationName=#{organisationName}, " +
+            "homeLayout=#{homeLayout}, " +
             "unknownSources=#{unknownSources}, " +
             "modifyAccounts=#{modifyAccounts}, " +
             "backgroundImageFileId=#{backgroundImageFileId}, " +

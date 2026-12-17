@@ -3490,4 +3490,10 @@
         <rollback>ALTER TABLE configurations DROP COLUMN organisationName;</rollback>
     </changeSet>
 
+    <changeSet id="26.12.17-configurations-homeLayout" author="unformat" context="common">
+        <comment>Column,new: configurations#homeLayout. Rows of package names, one row per line, bottom row first; sent as homeScreen.rows in config.apply with Home screen One page. No DEFAULT: NULL = alphabetical from the top, so existing configurations keep their revision.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN homeLayout TEXT;</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN homeLayout;</rollback>
+    </changeSet>
+
 </databaseChangeLog>

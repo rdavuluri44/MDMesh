@@ -99,6 +99,8 @@ public final class DesiredConfigBuilder {
         if (homeScreen(cfg.getHomeScreen()) != null && !cfg.isKioskMode()) {
             DesiredHomeScreen home = new DesiredHomeScreen();
             home.setLayout(cfg.getHomeScreen());
+            List<List<String>> rows = homeRows(cfg.getHomeLayout());
+            if (rows != null && !rows.isEmpty()) home.setRows(rows);
             d.setHomeScreen(home);
         }
         String colour = wallpaperColor(cfg.getWallpaperColor());
@@ -161,6 +163,40 @@ public final class DesiredConfigBuilder {
     /** A configuration's Background colour as {@code #RRGGBB} in capitals, or null when not managed or not a colour. */
     public static String wallpaperColor(String value) {
         return value != null && RGB.matcher(value).matches() ? value.toUpperCase(java.util.Locale.ROOT) : null;
+    }
+
+    /** The most rows and apps a Home layout has. */
+    public static final int MAX_HOME_ROWS = 20;
+    public static final int MAX_HOME_APPS = 100;
+
+    /**
+     * A configuration's Home layout text as rows of package names, bottom row first: one row per line, names
+     * separated by commas or spaces, blank lines skipped. Null when a name isn't a package name or the layout is
+     * longer than {@link #MAX_HOME_ROWS} rows or {@link #MAX_HOME_APPS} apps.
+     */
+    public static List<List<String>> homeRows(String text) {
+        List<List<String>> rows = new ArrayList<List<String>>();
+        if (text == null) return rows;
+        int apps = 0;
+        for (String line : text.split("\\r?\\n")) {
+            List<String> row = hiddenPackages(line);
+            if (row == null) return null;
+            if (row.isEmpty()) continue;
+            rows.add(row);
+            apps += row.size();
+        }
+        return rows.size() > MAX_HOME_ROWS || apps > MAX_HOME_APPS ? null : rows;
+    }
+
+    /** The Home layout text as stored: one row per line, names separated by ", ". Null when it has no row. */
+    public static String homeLayoutText(List<List<String>> rows) {
+        if (rows == null || rows.isEmpty()) return null;
+        StringBuilder out = new StringBuilder();
+        for (List<String> row : rows) {
+            if (out.length() > 0) out.append('\n');
+            out.append(String.join(", ", row));
+        }
+        return out.toString();
     }
 
     /** The longest Organisation name: Android shows it in one line on the lock screen. */

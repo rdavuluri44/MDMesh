@@ -180,6 +180,24 @@ public class DesiredConfigBuilderTest {
     }
 
     @Test
+    public void home_layout_is_sent_as_rows_with_one_page_only() {
+        Configuration c = kioskConfig(); c.setKioskMode(false); c.setHomeScreen("onePage");
+        String before = build(c, Collections.emptyList()).getRevision();
+        c.setHomeLayout("com.a, com.b com.c\n\nin.x.erp\n");
+        assertEquals(java.util.Arrays.asList(java.util.Arrays.asList("com.a", "com.b", "com.c"),
+                java.util.Arrays.asList("in.x.erp")), build(c, Collections.emptyList()).getHomeScreen().getRows());
+        assertTrue(DesiredConfigBuilder.canonicalJson(build(c, Collections.emptyList()))
+                .contains("\"rows\":[[\"com.a\",\"com.b\",\"com.c\"],[\"in.x.erp\"]]"));
+        assertEquals("com.a, com.b, com.c\nin.x.erp",
+                DesiredConfigBuilder.homeLayoutText(DesiredConfigBuilder.homeRows(c.getHomeLayout())));
+        assertNull("not a package", DesiredConfigBuilder.homeRows("com.a\nnot-a-package"));
+        c.setHomeLayout("  \n ");
+        assertEquals("an empty layout keeps the revision", before, build(c, Collections.emptyList()).getRevision());
+        c.setHomeLayout("com.a"); c.setHomeScreen(null);
+        assertNull("only with One page", build(c, Collections.emptyList()).getHomeScreen());
+    }
+
+    @Test
     public void organisation_name_is_sent_trimmed_only_for_a_name() {
         Configuration c = kioskConfig(); c.setKioskMode(false);
         String before = build(c, Collections.emptyList()).getRevision();

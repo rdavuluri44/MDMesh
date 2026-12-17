@@ -283,6 +283,14 @@ public class ConfigurationResource {
             if (colour == null) throw badRequest("wallpaperColor must be a colour as #RRGGBB, or null");
             configuration.setWallpaperColor(colour);
         }
+        if (configuration.getHomeLayout() != null) {
+            java.util.List<java.util.List<String>> rows = DesiredConfigBuilder.homeRows(configuration.getHomeLayout());
+            if (rows == null) {
+                throw badRequest("homeLayout must be package names, one row per line, at most "
+                        + DesiredConfigBuilder.MAX_HOME_ROWS + " rows and " + DesiredConfigBuilder.MAX_HOME_APPS + " apps");
+            }
+            configuration.setHomeLayout(DesiredConfigBuilder.homeLayoutText(rows));
+        }
         if (configuration.getOrganisationName() != null) {
             String name = configuration.getOrganisationName().trim();
             if (!name.isEmpty() && DesiredConfigBuilder.organisationName(name) == null) {

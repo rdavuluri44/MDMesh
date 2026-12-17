@@ -12,7 +12,8 @@ import com.mdmesh.proto.ConfigHomeScreen
 class HomeScreenSection(private val control: HomeScreenControl?) : ValueSection<ConfigHomeScreen>(NAME) {
     override fun desired(doc: ConfigApplyPayload): ConfigHomeScreen? = doc.homeScreen
 
-    override fun set(value: ConfigHomeScreen): PolicyOutcome = control?.set(value.layout) ?: PolicyOutcome.Unsupported
+    override fun set(value: ConfigHomeScreen): PolicyOutcome =
+        control?.set(value.layout, value.rows) ?: PolicyOutcome.Unsupported
 
     override fun release(): PolicyOutcome? = control?.clear()
 

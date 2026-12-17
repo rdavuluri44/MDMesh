@@ -18,10 +18,12 @@ import org.junit.Test
 class HomeScreenSectionTest {
     private class FakeControl : HomeScreenControl {
         var home: String? = null
+        var rows: List<List<String>> = emptyList()
         var clears = 0
-        override fun set(layout: String): PolicyOutcome {
+        override fun set(layout: String, rows: List<List<String>>): PolicyOutcome {
             if (layout != HomeScreenControl.ONE_PAGE) return PolicyOutcome.Unsupported
             home = layout
+            this.rows = rows
             return PolicyOutcome.Applied
         }
         override fun clear(): PolicyOutcome = PolicyOutcome.Applied.also { home = null; clears++ }
@@ -35,6 +37,16 @@ class HomeScreenSectionTest {
         val r = applier.apply(ConfigApplyPayload(revision = "h1", homeScreen = ConfigHomeScreen("onePage")))
         assertEquals(mapOf("homeScreen" to ConfigOutcome.APPLIED), r.outcomes)
         assertEquals("onePage", control.home)
+    }
+
+    @Test fun `the Home layout's rows go to the home, and a changed layout is set again`() = runTest {
+        val rows = listOf(listOf("com.a", "com.b"), listOf("com.c"))
+        val r = applier.apply(ConfigApplyPayload(revision = "l1", homeScreen = ConfigHomeScreen("onePage", rows = rows)))
+        assertEquals(ConfigOutcome.APPLIED, r.outcomes["homeScreen"])
+        assertEquals(rows, control.rows)
+        applier.apply(ConfigApplyPayload(revision = "l2", homeScreen = ConfigHomeScreen("onePage")))
+        assertEquals(emptyList<List<String>>(), control.rows)
+        assertEquals(0, control.clears)
     }
 
     @Test fun `a layout this agent doesn't know is unsupported`() = runTest {

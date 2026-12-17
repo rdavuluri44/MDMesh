@@ -15,4 +15,6 @@ import lombok.Setter;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DesiredHomeScreen {
     private String layout;
+    /** The Home layout: rows of package names, bottom row first. Null (not sent) = alphabetical from the top. */
+    private java.util.List<java.util.List<String>> rows;
 }

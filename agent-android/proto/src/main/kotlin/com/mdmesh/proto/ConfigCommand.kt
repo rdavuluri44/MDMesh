@@ -59,9 +59,12 @@ data class ConfigSystemUpdate(
 @Serializable
 data class ConfigScreenLock(val require: String = "")
 
-/** The agent's home screen: `onePage` (every app the person can use on one scrolling page). */
+/**
+ * The agent's home screen: `onePage` (every app the person can use on one scrolling page). [rows] is the Home layout,
+ * package names, bottom row first; empty = alphabetical from the top.
+ */
 @Serializable
-data class ConfigHomeScreen(val layout: String = "")
+data class ConfigHomeScreen(val layout: String = "", val rows: List<List<String>> = emptyList())
 
 /** A solid wallpaper colour, `#RRGGBB`, also the one-page home's background. */
 @Serializable
