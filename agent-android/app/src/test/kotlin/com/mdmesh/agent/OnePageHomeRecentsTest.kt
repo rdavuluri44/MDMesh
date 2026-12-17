@@ -44,4 +44,13 @@ class OnePageHomeRecentsTest {
         val shown = OnePageHomeActivity.shown(listOf("b.app", agent, "a.app", "b.app"), agent)
         assertEquals(listOf("b.app", "a.app"), shown)
     }
+
+    @Test fun `apps hidden from home are not listed, the others are`() {
+        val shown = OnePageHomeActivity.shown(
+            listOf("com.android.settings", "com.samsung.android.dialer", "com.samsung.android.app.contacts"),
+            context.packageName,
+            setOf("com.android.settings", "com.samsung.android.app.contacts"),
+        )
+        assertEquals(listOf("com.samsung.android.dialer"), shown)
+    }
 }

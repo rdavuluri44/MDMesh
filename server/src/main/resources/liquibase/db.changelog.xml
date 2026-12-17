@@ -3496,4 +3496,10 @@
         <rollback>ALTER TABLE configurations DROP COLUMN homeLayout;</rollback>
     </changeSet>
 
+    <changeSet id="26.12.17-configurations-homeHidden" author="unformat" context="common">
+        <comment>Column,new: configurations#homeHidden. Package names, one per line, the one-page home doesn't show (the apps stay installed and usable); sent as homeScreen.hiddenFromHome with Home screen One page. No DEFAULT: NULL = none, so existing configurations keep their revision.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN homeHidden TEXT;</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN homeHidden;</rollback>
+    </changeSet>
+
 </databaseChangeLog>

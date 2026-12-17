@@ -5,8 +5,8 @@ import android.content.SharedPreferences
 
 /**
  * The one-page home's look: its background colour (the configuration's Background colour once set, else
- * [DEFAULT_BACKGROUND]) and its Home layout (rows of package names, bottom row first; empty = alphabetical from the
- * top). The page listens to [prefs] and redraws when either changes.
+ * [DEFAULT_BACKGROUND]), its Home layout (rows of package names, bottom row first; empty = alphabetical from the
+ * top) and the apps it leaves out (Hidden from home). The page listens to [prefs] and redraws when either changes.
  */
 object HomeLook {
     /** A neutral dark grey, #2E2E2E. */
@@ -15,6 +15,7 @@ object HomeLook {
     private const val PREFS = "one_page_home"
     private const val KEY_BACKGROUND = "background"
     private const val KEY_ROWS = "rows"
+    private const val KEY_HIDDEN = "hidden"
 
     fun prefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -31,6 +32,14 @@ object HomeLook {
     fun setRows(context: Context, rows: List<List<String>>) {
         val value = encodeRows(rows)
         if (prefs(context).getString(KEY_ROWS, "") != value) prefs(context).edit().putString(KEY_ROWS, value).apply()
+    }
+
+    /** The apps the page leaves out; they stay installed and usable. */
+    fun hidden(context: Context): Set<String> = decodeRows(prefs(context).getString(KEY_HIDDEN, null)).flatten().toSet()
+
+    fun setHidden(context: Context, packages: List<String>) {
+        val value = encodeRows(listOf(packages.sorted()))
+        if (prefs(context).getString(KEY_HIDDEN, "") != value) prefs(context).edit().putString(KEY_HIDDEN, value).apply()
     }
 
     /** Package names hold neither `,` nor `;`, so rows are kept as `a,b;c`. */

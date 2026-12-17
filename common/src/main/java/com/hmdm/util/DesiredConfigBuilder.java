@@ -101,6 +101,8 @@ public final class DesiredConfigBuilder {
             home.setLayout(cfg.getHomeScreen());
             List<List<String>> rows = homeRows(cfg.getHomeLayout());
             if (rows != null && !rows.isEmpty()) home.setRows(rows);
+            List<String> hidden = hiddenPackages(cfg.getHomeHidden());
+            if (hidden != null && !hidden.isEmpty()) home.setHiddenFromHome(new ArrayList<String>(new TreeSet<String>(hidden)));
             d.setHomeScreen(home);
         }
         String colour = wallpaperColor(cfg.getWallpaperColor());

@@ -154,6 +154,7 @@ public interface ConfigurationMapper {
             "wallpaperColor=#{wallpaperColor}, " +
             "organisationName=#{organisationName}, " +
             "homeLayout=#{homeLayout}, " +
+            "homeHidden=#{homeHidden}, " +
             "unknownSources=#{unknownSources}, " +
             "modifyAccounts=#{modifyAccounts}, " +
             "backgroundImageFileId=#{backgroundImageFileId}, " +

@@ -195,7 +195,7 @@ class OnePageHomeActivity : ComponentActivity() {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return runCatching {
             val packages = packageManager.queryIntentActivities(launcher, 0).mapNotNull { it.activityInfo?.packageName }
-            shown(packages, packageName)
+            shown(packages, packageName, HomeLook.hidden(this))
         }.getOrDefault(emptyList())
     }
 
@@ -210,10 +210,11 @@ class OnePageHomeActivity : ComponentActivity() {
     internal companion object {
         /**
          * The packages the page shows: each launchable package once, without the agent itself. MDMesh is not an app
-         * the person uses; its status screen stays reachable from Settings and from the phone's own launcher.
+         * the person uses; its status screen stays reachable from Settings and from the phone's own launcher. Nor the
+         * configuration's Hidden from home apps ([hidden]), which stay installed and usable from elsewhere.
          */
-        internal fun shown(launchable: List<String>, agent: String): List<String> =
-            launchable.filter { it != agent }.distinct()
+        internal fun shown(launchable: List<String>, agent: String, hidden: Set<String> = emptySet()): List<String> =
+            launchable.filter { it != agent && it !in hidden }.distinct()
 
         private val ICON = IconSize.SMALL
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT

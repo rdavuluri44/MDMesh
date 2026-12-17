@@ -291,6 +291,13 @@ public class ConfigurationResource {
             }
             configuration.setHomeLayout(DesiredConfigBuilder.homeLayoutText(rows));
         }
+        if (configuration.getHomeHidden() != null) {
+            java.util.List<String> fromHome = DesiredConfigBuilder.hiddenPackages(configuration.getHomeHidden());
+            if (fromHome == null || fromHome.size() > DesiredConfigBuilder.MAX_HOME_APPS) {
+                throw badRequest("homeHidden must be at most " + DesiredConfigBuilder.MAX_HOME_APPS + " package names");
+            }
+            configuration.setHomeHidden(fromHome.isEmpty() ? null : String.join("\n", fromHome));
+        }
         if (configuration.getOrganisationName() != null) {
             String name = configuration.getOrganisationName().trim();
             if (!name.isEmpty() && DesiredConfigBuilder.organisationName(name) == null) {

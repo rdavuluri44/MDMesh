@@ -153,6 +153,8 @@ public class Configuration implements CustomerData, Serializable {
     private String organisationName;
     @ApiModelProperty("Home layout: null = not managed, else rows of package names, one row per line, bottom row first; the one-page home puts them from the bottom of the screen up, the other apps after them alphabetically (homeScreen.rows)")
     private String homeLayout;
+    @ApiModelProperty("Hidden from home: null = not managed, else package names (one per line) the one-page home doesn't show; the apps stay installed and usable (homeScreen.hiddenFromHome)")
+    private String homeHidden;
     @ApiModelProperty("Screen lock: null = not managed, pin6 = a PIN of at least 6 digits, password = at least 8 characters (screenLock.require)")
     private String screenLock;
     @ApiModelProperty("Unknown sources: null = not managed, true = allowed, false = blocked (DISALLOW_INSTALL_UNKNOWN_SOURCES; policies.unknownSources)")
@@ -1123,6 +1125,14 @@ public class Configuration implements CustomerData, Serializable {
         this.homeLayout = homeLayout;
     }
 
+    public String getHomeHidden() {
+        return homeHidden;
+    }
+
+    public void setHomeHidden(String homeHidden) {
+        this.homeHidden = homeHidden;
+    }
+
     public String getScreenLock() {
         return screenLock;
     }
@@ -1260,6 +1270,7 @@ public class Configuration implements CustomerData, Serializable {
         copy.setWallpaperColor(getWallpaperColor());
         copy.setOrganisationName(getOrganisationName());
         copy.setHomeLayout(getHomeLayout());
+        copy.setHomeHidden(getHomeHidden());
         copy.setUnknownSources(getUnknownSources());
         copy.setModifyAccounts(getModifyAccounts());
         copy.setExtensions(getExtensions() == null ? null : getExtensions().deepCopy());

@@ -61,10 +61,15 @@ data class ConfigScreenLock(val require: String = "")
 
 /**
  * The agent's home screen: `onePage` (every app the person can use on one scrolling page). [rows] is the Home layout,
- * package names, bottom row first; empty = alphabetical from the top.
+ * package names, bottom row first; empty = alphabetical from the top. [hiddenFromHome]: apps the page doesn't show,
+ * which stay installed and usable.
  */
 @Serializable
-data class ConfigHomeScreen(val layout: String = "", val rows: List<List<String>> = emptyList())
+data class ConfigHomeScreen(
+    val layout: String = "",
+    val rows: List<List<String>> = emptyList(),
+    val hiddenFromHome: List<String> = emptyList(),
+)
 
 /** A solid wallpaper colour, `#RRGGBB`, also the one-page home's background. */
 @Serializable

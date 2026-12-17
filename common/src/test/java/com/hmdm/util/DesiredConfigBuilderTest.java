@@ -198,6 +198,21 @@ public class DesiredConfigBuilderTest {
     }
 
     @Test
+    public void hidden_from_home_is_sent_sorted_with_one_page_only() {
+        Configuration c = kioskConfig(); c.setKioskMode(false); c.setHomeScreen("onePage");
+        String before = build(c, Collections.emptyList()).getRevision();
+        c.setHomeHidden("com.android.settings\ncom.samsung.android.app.contacts, com.android.settings");
+        assertEquals(java.util.Arrays.asList("com.android.settings", "com.samsung.android.app.contacts"),
+                build(c, Collections.emptyList()).getHomeScreen().getHiddenFromHome());
+        assertNull("hidden from home doesn't hide the app",
+                build(c, Collections.emptyList()).getHiddenApps());
+        c.setHomeHidden("");
+        assertEquals("none keeps the revision", before, build(c, Collections.emptyList()).getRevision());
+        c.setHomeHidden("com.android.settings"); c.setHomeScreen(null);
+        assertNull("only with One page", build(c, Collections.emptyList()).getHomeScreen());
+    }
+
+    @Test
     public void organisation_name_is_sent_trimmed_only_for_a_name() {
         Configuration c = kioskConfig(); c.setKioskMode(false);
         String before = build(c, Collections.emptyList()).getRevision();

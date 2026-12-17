@@ -305,7 +305,7 @@ const LAYOUT: Record<'kiosk' | 'network' | 'security' | 'enrollment', Item[]> = 
     'iconSize',
   ],
   network: ['wifi', 'wifiRadio', 'bluetooth', 'locationServices', 'requestUpdates', 'connectivityMode'],
-  security: ['camera', 'usbStorage', 'disableScreenshots', 'disableFactoryReset', 'disableSafeBoot', 'modifyAccounts', 'unknownSources', 'hidePlayStore', 'hiddenApps', 'homeScreen', 'homeLayout', 'wallpaperColor', 'organisationName', 'screenLock', 'systemUpdateType', 'systemUpdateFrom', 'systemUpdateTo'],
+  security: ['camera', 'usbStorage', 'disableScreenshots', 'disableFactoryReset', 'disableSafeBoot', 'modifyAccounts', 'unknownSources', 'hidePlayStore', 'hiddenApps', 'homeScreen', 'homeLayout', 'homeHidden', 'wallpaperColor', 'organisationName', 'screenLock', 'systemUpdateType', 'systemUpdateFrom', 'systemUpdateTo'],
   enrollment: ['wifiSSID', 'wifiPassword', 'wifiSecurityType'],
 };
 for (const [sec, items] of Object.entries(LAYOUT) as Array<[keyof typeof LAYOUT, Item[]]>) {

@@ -16,9 +16,14 @@ import com.mdmesh.policy.wifi.DpmHandle
 interface HomeScreenControl {
     /**
      * Makes the [layout] home the persistent HOME and reads back that HOME resolves to it. [rows] is the Home layout,
-     * bottom row first (HomeRows); empty = every app alphabetical from the top.
+     * bottom row first (HomeRows); empty = every app alphabetical from the top. [hiddenFromHome]: apps the page leaves
+     * out, which stay installed and usable.
      */
-    fun set(layout: String, rows: List<List<String>> = emptyList()): PolicyOutcome
+    fun set(
+        layout: String,
+        rows: List<List<String>> = emptyList(),
+        hiddenFromHome: List<String> = emptyList(),
+    ): PolicyOutcome
 
     /** Gives HOME back to the phone's own launcher. */
     fun clear(): PolicyOutcome
@@ -41,11 +46,12 @@ class DpmHomeScreenControl(
     private val kioskHome: ComponentName,
 ) : HomeScreenControl {
 
-    override fun set(layout: String, rows: List<List<String>>): PolicyOutcome = when {
+    override fun set(layout: String, rows: List<List<String>>, hiddenFromHome: List<String>): PolicyOutcome = when {
         layout != HomeScreenControl.ONE_PAGE || !isDeviceOwner() -> PolicyOutcome.Unsupported
         enabled(kioskHome) -> PolicyOutcome.Deferred("Home screen: kiosk mode has the home screen")
         else -> runCatching {
             HomeLook.setRows(context, rows)
+            HomeLook.setHidden(context, hiddenFromHome)
             claim()
         }.getOrElse { PolicyOutcome.Failed(it.message ?: "claiming HOME failed") }
     }
@@ -69,6 +75,7 @@ class DpmHomeScreenControl(
             }
             setEnabled(home, false)
             HomeLook.setRows(context, emptyList())
+            HomeLook.setHidden(context, emptyList())
             PolicyOutcome.Applied
         }.getOrElse { PolicyOutcome.Failed(it.message ?: "clearing the home screen failed") }
     }

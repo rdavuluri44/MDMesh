@@ -19,11 +19,13 @@ class HomeScreenSectionTest {
     private class FakeControl : HomeScreenControl {
         var home: String? = null
         var rows: List<List<String>> = emptyList()
+        var hidden: List<String> = emptyList()
         var clears = 0
-        override fun set(layout: String, rows: List<List<String>>): PolicyOutcome {
+        override fun set(layout: String, rows: List<List<String>>, hiddenFromHome: List<String>): PolicyOutcome {
             if (layout != HomeScreenControl.ONE_PAGE) return PolicyOutcome.Unsupported
             home = layout
             this.rows = rows
+            hidden = hiddenFromHome
             return PolicyOutcome.Applied
         }
         override fun clear(): PolicyOutcome = PolicyOutcome.Applied.also { home = null; clears++ }
@@ -47,6 +49,13 @@ class HomeScreenSectionTest {
         applier.apply(ConfigApplyPayload(revision = "l2", homeScreen = ConfigHomeScreen("onePage")))
         assertEquals(emptyList<List<String>>(), control.rows)
         assertEquals(0, control.clears)
+    }
+
+    @Test fun `the apps hidden from home go to the home only`() = runTest {
+        val doc = ConfigHomeScreen("onePage", hiddenFromHome = listOf("com.android.settings"))
+        val r = applier.apply(ConfigApplyPayload(revision = "x1", homeScreen = doc))
+        assertEquals(mapOf("homeScreen" to ConfigOutcome.APPLIED), r.outcomes)
+        assertEquals(listOf("com.android.settings"), control.hidden)
     }
 
     @Test fun `a layout this agent doesn't know is unsupported`() = runTest {
