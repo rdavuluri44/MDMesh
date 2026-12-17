@@ -51,10 +51,17 @@ object DeviceAction {
     const val KIOSK_CLEAR_PIN_LOCKOUT = "kiosk.clearPinLockout"
     const val KIOSK_CLEAR_PIN_LOCKOUT_KEY = "kioskClearPinLockout"
 
+    /**
+     * `apps.scan` with `{ "all": true }` lists every package and the HOME state (AppScanRequest). Advertised as device
+     * key [APPS_SCAN_ALL_KEY]: send `requiresCapability: "device.appsScanAll"` for a full scan, so an older agent,
+     * which would answer with the launchable apps only, doesn't get it.
+     */
+    const val APPS_SCAN_ALL_KEY = "appsScanAll"
+
     /** Keys (after the `device.` prefix) advertised in `capabilities.device`. */
     val ADVERTISED_KEYS: List<String> = listOf(
         "lock", "reboot", "lockscreenMessage", "alert", "ring", "ringStop",
         "passcodeReset", "wipe", "powerMode", "locationMode", "configApply", LOCATION_OFF_KEY,
-        KIOSK_CLEAR_PIN_LOCKOUT_KEY,
+        KIOSK_CLEAR_PIN_LOCKOUT_KEY, APPS_SCAN_ALL_KEY,
     )
 }

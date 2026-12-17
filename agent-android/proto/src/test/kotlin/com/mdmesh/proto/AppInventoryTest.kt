@@ -18,6 +18,25 @@ class AppInventoryTest {
     }
 
     @Test
+    fun `a full scan carries enabled, installed and the home state, a plain one leaves them out`() {
+        val full = AppScanResult(
+            apps = listOf(AppInfo("com.samsung.android.svc", "Samsung Services", system = true, enabled = true, installed = true)),
+            home = HomeState("com.mdmesh.agent/com.mdmesh.agent.OnePageHomeActivity", listOf(AgentTask(7, "a.B", "a.B", 1, "10000000"))),
+        )
+        val json = ProtocolJson.json.encodeToString(AppScanResult.serializer(), full)
+        assertEquals(full, ProtocolJson.json.decodeFromString(AppScanResult.serializer(), json))
+        val plain = ProtocolJson.json.encodeToString(AppScanResult.serializer(), AppScanResult(listOf(AppInfo("a.b", "A"))))
+        assertEquals(false, plain.contains("enabled") || plain.contains("installed") || plain.contains("home"))
+    }
+
+    @Test
+    fun `scan request defaults to the launchable apps and reads all`() {
+        assertEquals(AppScanRequest(), ProtocolJson.json.decodeFromString(AppScanRequest.serializer(), "{}"))
+        assertEquals(AppScanRequest(all = true), ProtocolJson.json.decodeFromString(AppScanRequest.serializer(), "{\"all\":true}"))
+        assertEquals(true, DeviceAction.ADVERTISED_KEYS.contains(DeviceAction.APPS_SCAN_ALL_KEY))
+    }
+
+    @Test
     fun `icons request and result round-trip`() {
         val req = AppIconsRequest(listOf("com.a", "com.b"))
         assertEquals(
