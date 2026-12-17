@@ -570,7 +570,9 @@ object AgentModule {
                 kioskHomeAlias(context),
             ),
             wallpaper = AndroidWallpaperControl(context),
-            organisation = DpmOrganisationControl(handle, owner),
+            organisation = DpmOrganisationControl(
+                handle, owner, context.getSharedPreferences(DpmOrganisationControl.PREFS, Context.MODE_PRIVATE),
+            ),
         )
     }
 

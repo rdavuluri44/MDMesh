@@ -1,5 +1,6 @@
 package com.mdmesh.policy.organisation
 
+import android.content.SharedPreferences
 import com.mdmesh.policy.PolicyOutcome
 import com.mdmesh.policy.wifi.DpmHandle
 
@@ -16,32 +17,40 @@ interface OrganisationControl {
     fun clear(): PolicyOutcome
 }
 
-/** [OrganisationControl] on the device's DevicePolicyManager. */
+/**
+ * [OrganisationControl] on the device's DevicePolicyManager. Android reads the name back only to a managed profile's
+ * owner (getOrganizationName refuses a Device Owner: "Calling user is not authorized"; getDeviceOwnerOrganizationName
+ * is a system API), so a setOrganizationName without an error counts as applied. The name last written is kept in
+ * [prefs], so an unchanged name is not written again at every apply.
+ */
 class DpmOrganisationControl(
     private val handle: DpmHandle,
     private val isDeviceOwner: () -> Boolean,
+    private val prefs: SharedPreferences,
 ) : OrganisationControl {
 
     override fun set(name: String): PolicyOutcome {
         if (!isDeviceOwner() || name.isBlank()) return PolicyOutcome.Unsupported
         return runCatching {
-            if (current() != name) handle.dpm.setOrganizationName(handle.admin, name)
-            if (current() == name) {
-                PolicyOutcome.Applied
-            } else {
-                PolicyOutcome.Failed("Organisation name: Android kept another name")
+            if (prefs.getString(KEY, null) != name) {
+                handle.dpm.setOrganizationName(handle.admin, name)
+                prefs.edit().putString(KEY, name).apply()
             }
+            PolicyOutcome.Applied
         }.getOrElse { PolicyOutcome.Failed(it.message ?: "setOrganizationName failed") }
     }
 
     override fun clear(): PolicyOutcome {
         if (!isDeviceOwner()) return PolicyOutcome.Unsupported
         return runCatching {
-            if (current() != null) handle.dpm.setOrganizationName(handle.admin, null)
+            handle.dpm.setOrganizationName(handle.admin, null)
+            prefs.edit().remove(KEY).apply()
             PolicyOutcome.Applied
         }.getOrElse { PolicyOutcome.Failed(it.message ?: "clearing the organisation name failed") }
     }
 
-    private fun current(): String? =
-        handle.dpm.getOrganizationName(handle.admin)?.toString()?.takeIf { it.isNotEmpty() }
+    companion object {
+        const val PREFS = "organisation_name"
+        private const val KEY = "written"
+    }
 }
