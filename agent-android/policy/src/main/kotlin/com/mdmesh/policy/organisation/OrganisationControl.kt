@@ -42,5 +42,6 @@ class DpmOrganisationControl(
         }.getOrElse { PolicyOutcome.Failed(it.message ?: "clearing the organisation name failed") }
     }
 
-    private fun current(): String? = handle.dpm.getOrganizationName(handle.admin)?.toString()?.takeIf { it.isNotEmpty() }
+    private fun current(): String? =
+        handle.dpm.getOrganizationName(handle.admin)?.toString()?.takeIf { it.isNotEmpty() }
 }

@@ -23,15 +23,13 @@ class AppScanHandler(
     override val type: String = "apps.scan"
 
     override suspend fun handle(command: CommandEnvelope): CommandResult {
-        val req = command.payload?.let {
-            runCatching { ProtocolJson.json.decodeFromJsonElement(AppScanRequest.serializer(), it) }
-                .getOrElse { e -> return CommandResults.failed(command, "bad payload: ${e.message}") }
-        } ?: AppScanRequest()
-        val result = runCatching {
-            AppScanResult(inventory.scan(req.all), home = if (req.all) inventory.homeState() else null)
-        }
-            .getOrElse { return CommandResults.failed(command, "scan failed: ${it.message}") }
-        val json = ProtocolJson.json.encodeToString(AppScanResult.serializer(), result)
-        return CommandResults.done(command, json)
+        val req = runCatching {
+            command.payload?.let { ProtocolJson.json.decodeFromJsonElement(AppScanRequest.serializer(), it) }
+                ?: AppScanRequest()
+        }.getOrElse { return CommandResults.failed(command, "bad payload: ${it.message}") }
+        return runCatching {
+            val result = AppScanResult(inventory.scan(req.all), home = if (req.all) inventory.homeState() else null)
+            CommandResults.done(command, ProtocolJson.json.encodeToString(AppScanResult.serializer(), result))
+        }.getOrElse { CommandResults.failed(command, "scan failed: ${it.message}") }
     }
 }

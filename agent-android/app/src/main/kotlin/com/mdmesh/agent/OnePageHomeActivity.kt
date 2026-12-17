@@ -40,8 +40,9 @@ import java.text.Collator
  * The one-page home (configuration "Home screen: One page"): every app the person can use, icon and name, on one
  * scrolling page, on the configuration's background colour. Without a Home layout the apps go in alphabetical order
  * from the top; with one, in its rows from the bottom of the screen up (HomeRows), the apps it doesn't name after them
- * in alphabetical order. Nothing else: no search, widgets, folders or texts of its own. Not a kiosk: a tap opens the app normally, and Back, Home and Recents work as
- * usual. Apps hidden by the configuration are not launchable, so they are not shown.
+ * in alphabetical order. Nothing else: no search, widgets, folders or texts of its own. Not a kiosk: a tap opens the
+ * app normally, and Back, Home and Recents work as usual. Apps hidden by the configuration are not launchable, so they
+ * are not shown.
  */
 class OnePageHomeActivity : ComponentActivity() {
 
@@ -112,8 +113,11 @@ class OnePageHomeActivity : ComponentActivity() {
             gravity = Gravity.BOTTOM
             setPadding(0, views.dp(TOP_DP), 0, views.dp(BOTTOM_DP))
             visibility = View.GONE
+            // A width change (rotation, split screen) can change how many apps fit in a row.
             addOnLayoutChangeListener { v, left, _, right, _, oldLeft, _, oldRight, _ ->
-                if (right - left != oldRight - oldLeft) fitColumns(v.width)
+                val resized = right - left != oldRight - oldLeft && v.width > 0
+                val changed = resized && columnsFor(v.width, side, slot) != columns
+                if (changed && HomeLook.rows(this@OnePageHomeActivity).isNotEmpty()) show(shownApps)
             }
         }
         val content = LinearLayout(this).apply {
@@ -144,10 +148,13 @@ class OnePageHomeActivity : ComponentActivity() {
 
     /** One grid: the whole page without a Home layout, or one row of it. */
     private fun rowGrid() = AppGridLayout(this).apply {
-        slotPx = views.dp(GridColumns.slotDp(ICON.dp, resources.configuration.fontScale))
-        val side = views.gutter - views.dp(CELL_INSET_DP)
+        slotPx = slot
         setPadding(side, 0, side, 0)
     }
+
+    /** A grid's side padding and narrowest column. */
+    private val side: Int get() = views.gutter - views.dp(CELL_INSET_DP)
+    private val slot: Int get() = views.dp(GridColumns.slotDp(ICON.dp, resources.configuration.fontScale))
 
     private fun show(apps: List<KioskApp>) {
         shownApps = apps
@@ -163,13 +170,14 @@ class OnePageHomeActivity : ComponentActivity() {
         rowsView.visibility = View.VISIBLE
         fill(grid, emptyList())
         val width = rowsView.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-        columns = columnsFor(width)
+        columns = columnsFor(width, side, slot)
         val byPackage = apps.associateBy { it.packageName }
         val rows = HomeRows.arrange(apps.map { it.packageName }, layout, columns)
         rowsView.removeAllViews()
         // Top row first on screen: the layout's first row is the bottom one.
         rows.asReversed().forEach { row ->
-            rowsView.addView(rowGrid().also { fill(it, row.mapNotNull(byPackage::get)) }, LinearLayout.LayoutParams(MATCH, WRAP))
+            val rowView = rowGrid().also { fill(it, row.mapNotNull(byPackage::get)) }
+            rowsView.addView(rowView, LinearLayout.LayoutParams(MATCH, WRAP))
         }
         page.post { page.fullScroll(View.FOCUS_DOWN) }
     }
@@ -183,16 +191,6 @@ class OnePageHomeActivity : ComponentActivity() {
         )
     }
 
-    /** As many columns as one row's grid fits in [width]. */
-    private fun columnsFor(width: Int): Int {
-        val side = views.gutter - views.dp(CELL_INSET_DP)
-        return GridColumns.fit(width - 2 * side, views.dp(GridColumns.slotDp(ICON.dp, resources.configuration.fontScale)))
-    }
-
-    /** A width change (rotation, split screen) can change how many apps fit in a row. */
-    private fun fitColumns(width: Int) {
-        if (width > 0 && HomeLook.rows(this).isNotEmpty() && columnsFor(width) != columns) show(shownApps)
-    }
 
     /** Every package with a launcher entry the person can open (hidden apps have none), except this agent. */
     private fun launchable(): List<String> {
@@ -226,6 +224,9 @@ class OnePageHomeActivity : ComponentActivity() {
             AdminPolicyComplianceActivity::class.java.name,
             LaunchActivity::class.java.name,
         )
+
+        /** As many columns as one row's grid fits in [width], with [side] padding each side and [slot]-wide columns. */
+        internal fun columnsFor(width: Int, side: Int, slot: Int): Int = GridColumns.fit(width - 2 * side, slot)
 
         private val ICON = IconSize.SMALL
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT

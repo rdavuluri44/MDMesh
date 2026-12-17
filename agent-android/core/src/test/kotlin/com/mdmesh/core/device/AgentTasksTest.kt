@@ -5,7 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AgentTasksTest {
-    private val roots = setOf("com.mdmesh.agent.LaunchActivity", "com.mdmesh.agent.provisioning.AdminPolicyComplianceActivity")
+    private val roots =
+        setOf("com.mdmesh.agent.LaunchActivity", "com.mdmesh.agent.provisioning.AdminPolicyComplianceActivity")
 
     @Test fun `a task with no activity left is a blank card`() {
         assertTrue(AgentTasks.blank("com.mdmesh.agent.StatusActivity", 0, roots))

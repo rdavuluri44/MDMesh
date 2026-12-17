@@ -28,16 +28,18 @@ class HomeRowsTest {
     }
 
     @Test fun `an app not on the page is skipped, an app named twice is placed once`() {
-        val rows = HomeRows.arrange(listOf(phone, camera, erp), listOf(listOf(phone, "gone.app", camera), listOf(phone, erp)), 4)
+        val twice = listOf(listOf(phone, "gone.app", camera), listOf(phone, erp))
+        val rows = HomeRows.arrange(listOf(phone, camera, erp), twice, 4)
         assertEquals(listOf(listOf(phone, camera), listOf(erp)), rows)
     }
 
     @Test fun `a layout row wider than the screen goes on in the row above`() {
-        val rows = HomeRows.arrange(listOf(phone, messages, camera, files, erp), listOf(listOf(phone, messages, camera, files, erp)), 3)
+        val five = listOf(phone, messages, camera, files, erp)
+        val rows = HomeRows.arrange(five, listOf(five), 3)
         assertEquals(listOf(listOf(phone, messages, camera), listOf(files, erp)), rows)
     }
 
-    @Test fun `no layout app on the page: the apps in order from the bottom row`() {
+    @Test fun `no layout app on the page, the apps go in order from the bottom row`() {
         assertEquals(listOf(listOf("a", "b"), listOf("c")), HomeRows.arrange(listOf("a", "b", "c"), layout, 2))
     }
 

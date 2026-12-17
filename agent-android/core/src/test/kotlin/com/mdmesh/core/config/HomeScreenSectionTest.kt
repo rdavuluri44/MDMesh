@@ -43,7 +43,8 @@ class HomeScreenSectionTest {
 
     @Test fun `the Home layout's rows go to the home, and a changed layout is set again`() = runTest {
         val rows = listOf(listOf("com.a", "com.b"), listOf("com.c"))
-        val r = applier.apply(ConfigApplyPayload(revision = "l1", homeScreen = ConfigHomeScreen("onePage", rows = rows)))
+        val doc = ConfigHomeScreen("onePage", rows = rows)
+        val r = applier.apply(ConfigApplyPayload(revision = "l1", homeScreen = doc))
         assertEquals(ConfigOutcome.APPLIED, r.outcomes["homeScreen"])
         assertEquals(rows, control.rows)
         applier.apply(ConfigApplyPayload(revision = "l2", homeScreen = ConfigHomeScreen("onePage")))

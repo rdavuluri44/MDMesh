@@ -54,7 +54,8 @@ class OrganisationSectionTest {
     }
 
     @Test fun `without a Device Owner control the section is unsupported`() = runTest {
-        val bare = ConfigApplier(fixedToggles(), noKiosk(), InMemoryConfigStateStore(), listOf(OrganisationSection(null)))
+        val bare =
+            ConfigApplier(fixedToggles(), noKiosk(), InMemoryConfigStateStore(), listOf(OrganisationSection(null)))
         val r = bare.apply(ConfigApplyPayload(revision = "u", organisation = ConfigOrganisation("Unformat")))
         assertEquals(ConfigOutcome.UNSUPPORTED, r.outcomes["organisation"])
     }

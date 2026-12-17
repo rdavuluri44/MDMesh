@@ -28,7 +28,7 @@ object HomeLook {
     /** The Home layout's rows, bottom row first; empty when not set. */
     fun rows(context: Context): List<List<String>> = decodeRows(prefs(context).getString(KEY_ROWS, null))
 
-    /** Keeps [rows] (bottom row first) for the page; written only when changed, so the page doesn't redraw for nothing. */
+    /** Keeps [rows] (bottom row first) for the page; written only when changed, so the page doesn't redraw for it. */
     fun setRows(context: Context, rows: List<List<String>>) {
         val value = encodeRows(rows)
         if (prefs(context).getString(KEY_ROWS, "") != value) prefs(context).edit().putString(KEY_ROWS, value).apply()
@@ -39,7 +39,9 @@ object HomeLook {
 
     fun setHidden(context: Context, packages: List<String>) {
         val value = encodeRows(listOf(packages.sorted()))
-        if (prefs(context).getString(KEY_HIDDEN, "") != value) prefs(context).edit().putString(KEY_HIDDEN, value).apply()
+        if (prefs(context).getString(KEY_HIDDEN, "") != value) {
+            prefs(context).edit().putString(KEY_HIDDEN, value).apply()
+        }
     }
 
     /** Package names hold neither `,` nor `;`, so rows are kept as `a,b;c`. */
@@ -48,5 +50,7 @@ object HomeLook {
             .joinToString(";") { it.joinToString(",") }
 
     fun decodeRows(value: String?): List<List<String>> =
-        value.orEmpty().split(';').map { row -> row.split(',').filter(String::isNotBlank) }.filter(List<String>::isNotEmpty)
+        value.orEmpty().split(';')
+            .map { row -> row.split(',').filter(String::isNotBlank) }
+            .filter(List<String>::isNotEmpty)
 }

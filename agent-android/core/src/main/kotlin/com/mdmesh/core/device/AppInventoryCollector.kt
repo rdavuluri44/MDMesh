@@ -45,13 +45,17 @@ class AppInventoryCollector(private val context: Context) {
         // Only launchable apps are useful for kiosk, so without [all] everything else is skipped — the ~hundreds of
         // non-launchable system packages are never labelled, which keeps the result small and the scan fast.
         val packages = if (all) {
-            pm.getInstalledPackages(PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.MATCH_DISABLED_COMPONENTS)
+            pm.getInstalledPackages(
+                PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.MATCH_DISABLED_COMPONENTS,
+            )
         } else {
             pm.getInstalledPackages(0)
         }
         return packages.asSequence()
             .filter { all || it.packageName in launchable }
-            .mapNotNull { pi -> runCatching { info(pm, pi, launcher = pi.packageName in launchable, full = all) }.getOrNull() }
+            .mapNotNull { pi ->
+                runCatching { info(pm, pi, launcher = pi.packageName in launchable, full = all) }.getOrNull()
+            }
             .sortedBy { it.label.lowercase() }
             .toList()
     }
@@ -59,7 +63,8 @@ class AppInventoryCollector(private val context: Context) {
     private fun info(pm: PackageManager, pi: PackageInfo, launcher: Boolean, full: Boolean): AppInfo {
         val ai = pi.applicationInfo
         val system = ai != null &&
-            ((ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0 || (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0)
+            ((ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0 ||
+                (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0)
         @Suppress("DEPRECATION")
         val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pi.longVersionCode else pi.versionCode.toLong()
         return AppInfo(
@@ -78,8 +83,9 @@ class AppInventoryCollector(private val context: Context) {
     fun homeState(): HomeState {
         val pm = context.packageManager
         val home = runCatching {
-            pm.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
-                ?.activityInfo?.let { "${it.packageName}/${it.name}" }
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+                ?.let { "${it.packageName}/${it.name}" }
         }.getOrNull()
         val tasks = runCatching {
             context.getSystemService(ActivityManager::class.java).appTasks.mapNotNull { task ->
