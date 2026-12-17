@@ -21,7 +21,11 @@ class AppInventoryTest {
     fun `a full scan carries enabled, installed and the home state, a plain one leaves them out`() {
         val full = AppScanResult(
             apps = listOf(AppInfo("com.samsung.android.svc", "Samsung Services", system = true, enabled = true, installed = true)),
-            home = HomeState("com.mdmesh.agent/com.mdmesh.agent.OnePageHomeActivity", listOf(AgentTask(7, "a.B", "a.B", 1, "10000000"))),
+            home = HomeState(
+                "com.mdmesh.agent/com.mdmesh.agent.OnePageHomeActivity",
+                listOf(AgentTask(7, "a.B", "a.B", 1, "10000000")),
+                listOf("1797500000000", "com.mdmesh.agent.StatusActivity:0"),
+            ),
         )
         val json = ProtocolJson.json.encodeToString(AppScanResult.serializer(), full)
         assertEquals(full, ProtocolJson.json.decodeFromString(AppScanResult.serializer(), json))

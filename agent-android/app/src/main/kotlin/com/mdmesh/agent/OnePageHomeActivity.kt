@@ -24,7 +24,10 @@ import com.mdmesh.agent.ui.KioskApp
 import com.mdmesh.agent.ui.KioskAppLoader
 import com.mdmesh.agent.ui.KioskPalette
 import com.mdmesh.agent.ui.KioskViews
+import com.mdmesh.agent.provisioning.AdminPolicyComplianceActivity
+import com.mdmesh.agent.provisioning.GetProvisioningModeActivity
 import com.mdmesh.agent.ui.SystemBars
+import com.mdmesh.core.device.AgentTasks
 import com.mdmesh.policy.homescreen.HomeLook
 import com.mdmesh.policy.homescreen.HomeRows
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +86,7 @@ class OnePageHomeActivity : ComponentActivity() {
         ContextCompat.registerReceiver(this, packagesChanged, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         HomeLook.prefs(this).registerOnSharedPreferenceChangeListener(lookChanged)
         reload()
+        AgentTasks.tidy(this, OnePageHomeActivity::class.java.name, BLANK_ROOTS)
     }
 
     override fun onStop() {
@@ -215,6 +219,13 @@ class OnePageHomeActivity : ComponentActivity() {
          */
         internal fun shown(launchable: List<String>, agent: String, hidden: Set<String> = emptySet()): List<String> =
             launchable.filter { it != agent && it !in hidden }.distinct()
+
+        /** The agent's screens that never draw for the person: a task rooted at one is only a blank card in Recents. */
+        internal val BLANK_ROOTS = setOf(
+            GetProvisioningModeActivity::class.java.name,
+            AdminPolicyComplianceActivity::class.java.name,
+            LaunchActivity::class.java.name,
+        )
 
         private val ICON = IconSize.SMALL
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT

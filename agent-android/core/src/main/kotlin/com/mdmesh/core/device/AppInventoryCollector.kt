@@ -96,7 +96,7 @@ class AppInventoryCollector(private val context: Context) {
                 }.getOrNull()
             }
         }.getOrDefault(emptyList())
-        return HomeState(resolvedHome = home, agentTasks = tasks)
+        return HomeState(resolvedHome = home, agentTasks = tasks, removedTasks = AgentTasks.removed(context))
     }
 
     /** Render the requested packages' launcher icons as base64 PNGs (missing/failed ones omitted). */

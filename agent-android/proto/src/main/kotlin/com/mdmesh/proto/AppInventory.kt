@@ -40,12 +40,14 @@ data class AppScanRequest(
 
 /**
  * What HOME and the agent's own tasks are, for finding what Recents shows. [resolvedHome] is the activity HOME opens
- * (`package/class`); [agentTasks] the agent's own tasks (Android shows an app only its own).
+ * (`package/class`); [agentTasks] the agent's own tasks (Android shows an app only its own); [removedTasks] the last
+ * tasks the agent took out of Recents as blank cards: the time (ms), then each as `root:activities`.
  */
 @Serializable
 data class HomeState(
     val resolvedHome: String? = null,
     val agentTasks: List<AgentTask> = emptyList(),
+    val removedTasks: List<String> = emptyList(),
 )
 
 /** One of the agent's tasks: its root and top activity, how many activities, and its base intent's flags (hex). */
