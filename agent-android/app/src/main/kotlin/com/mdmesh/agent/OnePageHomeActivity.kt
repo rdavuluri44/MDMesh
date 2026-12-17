@@ -1,5 +1,6 @@
 package com.mdmesh.agent
 
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -79,6 +80,10 @@ class OnePageHomeActivity : ComponentActivity() {
         views = KioskViews(this, KioskPalette.of(pageColour, null))
         iconPx = views.dp(ICON.dp)
         window.setBackgroundDrawable(ColorDrawable(pageColour))
+        // The task's colour too, so any snapshot or placeholder Android draws for it while switching apps is the page's
+        // colour, not white.
+        @Suppress("DEPRECATION")
+        setTaskDescription(ActivityManager.TaskDescription(null, null, pageColour))
         grid = AppGridLayout(this).apply {
             slotPx = views.dp(GridColumns.slotDp(ICON.dp, resources.configuration.fontScale))
             val side = views.gutter - views.dp(CELL_INSET_DP)
@@ -113,13 +118,12 @@ class OnePageHomeActivity : ComponentActivity() {
         )
     }
 
-    /** Every package with a launcher entry the person can open (hidden apps have none). */
+    /** Every package with a launcher entry the person can open (hidden apps have none), except this agent. */
     private fun launchable(): List<String> {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return runCatching {
-            packageManager.queryIntentActivities(launcher, 0)
-                .mapNotNull { it.activityInfo?.packageName }
-                .distinct()
+            val packages = packageManager.queryIntentActivities(launcher, 0).mapNotNull { it.activityInfo?.packageName }
+            shown(packages, packageName)
         }.getOrDefault(emptyList())
     }
 
@@ -131,11 +135,18 @@ class OnePageHomeActivity : ComponentActivity() {
         }
     }
 
-    private companion object {
-        val ICON = IconSize.SMALL
-        const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        const val CELL_INSET_DP = 8
-        const val TOP_DP = 24
-        const val BOTTOM_DP = 24
+    internal companion object {
+        /**
+         * The packages the page shows: each launchable package once, without the agent itself. MDMesh is not an app
+         * the person uses; its status screen stays reachable from Settings and from the phone's own launcher.
+         */
+        internal fun shown(launchable: List<String>, agent: String): List<String> =
+            launchable.filter { it != agent }.distinct()
+
+        private val ICON = IconSize.SMALL
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val CELL_INSET_DP = 8
+        private const val TOP_DP = 24
+        private const val BOTTOM_DP = 24
     }
 }

@@ -5,4 +5,7 @@
     <!-- "Device management active" accent (setColor): v2 ink. One value: the notification is built once, and the
          system adjusts the accent for contrast in a dark shade. -->
     <color name="mdm_notification_ink">#15181D</color>
+    <!-- The one-page home's background until the configuration sets one (HomeLook.DEFAULT_BACKGROUND, #2E2E2E): its
+         starting window and bars, so neither shows white or the theme's colour before the page is drawn. -->
+    <color name="one_page_home_background">#2E2E2E</color>
 </resources>

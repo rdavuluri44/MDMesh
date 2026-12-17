@@ -133,9 +133,11 @@
         </activity-alias>
 
         <!-- The one-page home (configuration "Home screen: One page"): every app the person can use on one scrolling
-             page. Not a kiosk. Its own task, so it is never on top of the status screen or the kiosk. -->
+             page. Not a kiosk. Its own task, so it is never on top of the status screen or the kiosk. Dark from its
+             first frame (Theme.MdmAgent.OnePageHome) and not in Recents. -->
         <activity
             android:name=".OnePageHomeActivity"
+            android:theme="@style/Theme.MdmAgent.OnePageHome"
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=":onepagehome"
