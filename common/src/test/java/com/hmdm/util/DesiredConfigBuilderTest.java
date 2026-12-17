@@ -180,6 +180,25 @@ public class DesiredConfigBuilderTest {
     }
 
     @Test
+    public void organisation_name_is_sent_trimmed_only_for_a_name() {
+        Configuration c = kioskConfig(); c.setKioskMode(false);
+        String before = build(c, Collections.emptyList()).getRevision();
+        c.setOrganisationName("  Unformat ");
+        assertEquals("Unformat", build(c, Collections.emptyList()).getOrganisation().getName());
+        assertTrue(DesiredConfigBuilder.canonicalJson(build(c, Collections.emptyList()))
+                .contains("\"organisation\":{\"name\":\"Unformat\"}"));
+        StringBuilder long65 = new StringBuilder();
+        for (int i = 0; i < 65; i++) long65.append('a');
+        for (String bad : new String[] {"", "   ", "Two\nlines", long65.toString()}) {
+            c.setOrganisationName(bad);
+            assertNull(bad, build(c, Collections.emptyList()).getOrganisation());
+        }
+        assertEquals(64, DesiredConfigBuilder.organisationName(long65.substring(1)).length());
+        c.setOrganisationName(null);
+        assertEquals("Not managed keeps the revision", before, build(c, Collections.emptyList()).getRevision());
+    }
+
+    @Test
     public void hidden_apps_combine_the_play_store_and_the_list() {
         assertNull("not managed", DesiredConfigBuilder.hiddenApps(null, null));
         assertNull(DesiredConfigBuilder.hiddenApps(null, "  \n "));

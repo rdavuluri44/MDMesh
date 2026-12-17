@@ -152,6 +152,7 @@ public interface ConfigurationMapper {
             "screenLock=#{screenLock}, " +
             "homeScreen=#{homeScreen}, " +
             "wallpaperColor=#{wallpaperColor}, " +
+            "organisationName=#{organisationName}, " +
             "unknownSources=#{unknownSources}, " +
             "modifyAccounts=#{modifyAccounts}, " +
             "backgroundImageFileId=#{backgroundImageFileId}, " +

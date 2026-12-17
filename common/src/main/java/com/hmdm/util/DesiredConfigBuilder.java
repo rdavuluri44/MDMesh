@@ -13,6 +13,7 @@ import com.hmdm.rest.json.agent.DesiredScreenLock;
 import com.hmdm.rest.json.agent.DesiredHiddenApps;
 import com.hmdm.rest.json.agent.DesiredHomeScreen;
 import com.hmdm.rest.json.agent.DesiredWallpaper;
+import com.hmdm.rest.json.agent.DesiredOrganisation;
 import com.hmdm.rest.json.agent.DesiredKiosk;
 import com.hmdm.rest.json.agent.DesiredKioskBackgroundImage;
 import com.hmdm.rest.json.agent.DesiredKioskFeatures;
@@ -106,6 +107,12 @@ public final class DesiredConfigBuilder {
             wallpaper.setColor(colour);
             d.setWallpaper(wallpaper);
         }
+        String organisation = organisationName(cfg.getOrganisationName());
+        if (organisation != null) {
+            DesiredOrganisation o = new DesiredOrganisation();
+            o.setName(organisation);
+            d.setOrganisation(o);
+        }
         // Last, once core's sections are built from cfg, so a contributor can't change them.
         contribute(policies, cfg, Collections.unmodifiableList(appList), contributors);
         d.setRevision(revision(d));
@@ -154,6 +161,21 @@ public final class DesiredConfigBuilder {
     /** A configuration's Background colour as {@code #RRGGBB} in capitals, or null when not managed or not a colour. */
     public static String wallpaperColor(String value) {
         return value != null && RGB.matcher(value).matches() ? value.toUpperCase(java.util.Locale.ROOT) : null;
+    }
+
+    /** The longest Organisation name: Android shows it in one line on the lock screen. */
+    public static final int MAX_ORGANISATION_NAME = 64;
+
+    /**
+     * A configuration's Organisation name, trimmed, or null when not managed (null or blank) or not a name: longer than
+     * {@link #MAX_ORGANISATION_NAME} or holding a control character such as a line break.
+     */
+    public static String organisationName(String value) {
+        if (value == null || value.trim().isEmpty()) return null;
+        String name = value.trim();
+        if (name.codePointCount(0, name.length()) > MAX_ORGANISATION_NAME) return null;
+        for (int i = 0; i < name.length(); i++) if (Character.isISOControl(name.charAt(i))) return null;
+        return name;
     }
 
     /**

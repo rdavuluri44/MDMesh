@@ -35,7 +35,7 @@
                                     contentAppId, wifiSSID, wifiPassword, wifiSecurityType, encryptDevice, qrParameters, adminExtras, mobileEnrollment, kioskHome, kioskRecents,
                                     kioskNotifications, kioskSystemInfo, kioskKeyguard, kioskLockButtons, kioskScreenOn, launcherUrl, restrictions, autoUpdate,
                                     blockStatusBar, systemUpdateType, systemUpdateFrom, systemUpdateTo,
-                                    scheduleAppUpdate, appUpdateFrom, appUpdateTo, downloadUpdates, defaultFilePath, disableFactoryReset, disableSafeBoot, wifiRadio, locationServices, kioskLockVolume, connectivityMode, modifyAccounts, unknownSources, screenLock, hidePlayStore, hiddenApps, homeScreen, wallpaperColor,
+                                    scheduleAppUpdate, appUpdateFrom, appUpdateTo, downloadUpdates, defaultFilePath, disableFactoryReset, disableSafeBoot, wifiRadio, locationServices, kioskLockVolume, connectivityMode, modifyAccounts, unknownSources, screenLock, hidePlayStore, hiddenApps, homeScreen, wallpaperColor, organisationName,
                                     extensions)
         VALUES (#{name}, #{description}, #{type}, #{password}, #{backgroundColor}, #{textColor}, #{backgroundImageUrl}, #{backgroundImageFileId}, #{backgroundImageSha256}, #{backgroundImageFit}, #{backgroundImageFocalX}, #{backgroundImageFocalY},
                 #{iconSize}, #{desktopHeader}, #{desktopHeaderTemplate}, #{displayStatus}, #{useDefaultDesignSettings}, #{customerId},
@@ -47,7 +47,7 @@
                 #{contentAppId}, #{wifiSSID}, #{wifiPassword}, #{wifiSecurityType}, #{encryptDevice}, #{qrParameters}, #{adminExtras}, #{mobileEnrollment}, #{kioskHome}, #{kioskRecents},
                 #{kioskNotifications}, #{kioskSystemInfo}, #{kioskKeyguard}, #{kioskLockButtons}, #{kioskScreenOn}, #{launcherUrl}, #{restrictions}, #{autoUpdate},
                 #{blockStatusBar}, #{systemUpdateType}, #{systemUpdateFrom}, #{systemUpdateTo},
-                #{scheduleAppUpdate}, #{appUpdateFrom}, #{appUpdateTo}, #{downloadUpdates}, #{defaultFilePath}, #{disableFactoryReset}, #{disableSafeBoot}, #{wifiRadio}, #{locationServices}, #{kioskLockVolume}, #{connectivityMode}, #{modifyAccounts}, #{unknownSources}, #{screenLock}, #{hidePlayStore}, #{hiddenApps}, #{homeScreen}, #{wallpaperColor},
+                #{scheduleAppUpdate}, #{appUpdateFrom}, #{appUpdateTo}, #{downloadUpdates}, #{defaultFilePath}, #{disableFactoryReset}, #{disableSafeBoot}, #{wifiRadio}, #{locationServices}, #{kioskLockVolume}, #{connectivityMode}, #{modifyAccounts}, #{unknownSources}, #{screenLock}, #{hidePlayStore}, #{hiddenApps}, #{homeScreen}, #{wallpaperColor}, #{organisationName},
                 COALESCE(CAST(#{extensions} AS jsonb), '{}'::jsonb))
     </insert>
 

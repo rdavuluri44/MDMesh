@@ -34,6 +34,8 @@ data class ConfigApplyPayload(
     val homeScreen: ConfigHomeScreen? = null,
     /** Present = this solid colour as the home and lock screen wallpaper; absent = not managed (left as it is). */
     val wallpaper: ConfigWallpaper? = null,
+    /** Present = the organisation's name in Android's managed-device sentences; absent = not managed (cleared). */
+    val organisation: ConfigOrganisation? = null,
 )
 
 @Serializable
@@ -64,6 +66,10 @@ data class ConfigHomeScreen(val layout: String = "")
 /** A solid wallpaper colour, `#RRGGBB`, also the one-page home's background. */
 @Serializable
 data class ConfigWallpaper(val color: String = "")
+
+/** The organisation's name, at most 64 characters (DevicePolicyManager.setOrganizationName). */
+@Serializable
+data class ConfigOrganisation(val name: String = "")
 
 @Serializable
 data class ConfigHiddenApps(val packages: List<String> = emptyList())

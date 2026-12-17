@@ -3484,4 +3484,10 @@
         <rollback>ALTER TABLE configurations DROP COLUMN wallpaperColor;</rollback>
     </changeSet>
 
+    <changeSet id="26.12.17-configurations-organisationName" author="unformat" context="common">
+        <comment>Column,new: configurations#organisationName. Sent as organisation.name in config.apply: DevicePolicyManager.setOrganizationName, the name in Android's own managed-device sentences. No DEFAULT: NULL = unmanaged, so existing configurations keep their revision.</comment>
+        <sql>ALTER TABLE configurations ADD COLUMN organisationName VARCHAR(64);</sql>
+        <rollback>ALTER TABLE configurations DROP COLUMN organisationName;</rollback>
+    </changeSet>
+
 </databaseChangeLog>

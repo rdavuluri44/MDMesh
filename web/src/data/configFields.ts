@@ -211,6 +211,7 @@ export const CONFIG_FIELDS: FieldDef[] = [
     { value: 'onePage', label: 'One page' },
   ] },
   { key: 'wallpaperColor', wire: 'wallpaper', label: 'Background colour', type: 'color', group: 'Security', enforced: true, help: 'Wallpaper of the home and lock screens, and behind the One page home.', more: 'A solid colour. The phone reports the home screen and the lock screen separately: some makers refuse a lock screen wallpaper from an app. Not managed leaves the wallpaper as it is. The One page home uses dark grey (#2E2E2E) until a colour is set.', agent: '0.7.0' },
+  { key: 'organisationName', wire: 'organisation', label: 'Organisation name', type: 'text', group: 'Security', enforced: true, help: 'The name Android shows on the lock screen and in Settings.', more: 'Android writes the sentence itself, such as "This device belongs to Unformat" on the lock screen; only the name can be set, at most 64 characters. Needs a Device Owner device. Not managed clears the name, and Android says "your organisation" again.', agent: '0.7.0' },
   { key: 'systemUpdateType', wire: 'systemUpdate', label: 'System updates', type: 'enum', group: 'Security', enforced: true, help: 'When Android installs OS updates.', more: SYSTEM_UPDATE_MORE, agent: '0.7.0', options: [
     { value: 0, label: 'Default (not managed)' }, { value: 1, label: 'Automatically' }, { value: 2, label: 'In a daily window' }, { value: 3, label: 'Postpone (up to 30 days)' },
   ] },

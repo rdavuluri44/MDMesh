@@ -47,4 +47,6 @@ public class DesiredConfig {
     private DesiredHomeScreen homeScreen;
     /** Present = this solid colour on the home and lock screens and behind the one-page home. Absent = not managed. */
     private DesiredWallpaper wallpaper;
+    /** Present = the organisation's name in Android's managed-device sentences. Absent = not managed (cleared). */
+    private DesiredOrganisation organisation;
 }

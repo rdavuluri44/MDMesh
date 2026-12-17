@@ -283,6 +283,14 @@ public class ConfigurationResource {
             if (colour == null) throw badRequest("wallpaperColor must be a colour as #RRGGBB, or null");
             configuration.setWallpaperColor(colour);
         }
+        if (configuration.getOrganisationName() != null) {
+            String name = configuration.getOrganisationName().trim();
+            if (!name.isEmpty() && DesiredConfigBuilder.organisationName(name) == null) {
+                throw badRequest("organisationName must be at most " + DesiredConfigBuilder.MAX_ORGANISATION_NAME
+                        + " characters on one line, or null");
+            }
+            configuration.setOrganisationName(name.isEmpty() ? null : name);
+        }
         java.util.List<String> hidden = DesiredConfigBuilder.hiddenPackages(configuration.getHiddenApps());
         if (hidden == null || hidden.size() > DesiredConfigBuilder.MAX_HIDDEN_APPS) {
             throw badRequest("hiddenApps must be at most " + DesiredConfigBuilder.MAX_HIDDEN_APPS

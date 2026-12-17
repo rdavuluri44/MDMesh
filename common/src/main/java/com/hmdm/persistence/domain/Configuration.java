@@ -149,6 +149,8 @@ public class Configuration implements CustomerData, Serializable {
     private String homeScreen;
     @ApiModelProperty("Background colour: null = not managed, #RRGGBB = the one-page home's background and the system wallpaper of the home and lock screens (wallpaper.color)")
     private String wallpaperColor;
+    @ApiModelProperty("Organisation name: null = not managed, else the name (at most 64 characters) Android puts in its managed-device sentences, such as the lock screen's (organisation.name)")
+    private String organisationName;
     @ApiModelProperty("Screen lock: null = not managed, pin6 = a PIN of at least 6 digits, password = at least 8 characters (screenLock.require)")
     private String screenLock;
     @ApiModelProperty("Unknown sources: null = not managed, true = allowed, false = blocked (DISALLOW_INSTALL_UNKNOWN_SOURCES; policies.unknownSources)")
@@ -1103,6 +1105,14 @@ public class Configuration implements CustomerData, Serializable {
         this.wallpaperColor = wallpaperColor;
     }
 
+    public String getOrganisationName() {
+        return organisationName;
+    }
+
+    public void setOrganisationName(String organisationName) {
+        this.organisationName = organisationName;
+    }
+
     public String getScreenLock() {
         return screenLock;
     }
@@ -1238,6 +1248,7 @@ public class Configuration implements CustomerData, Serializable {
         copy.setScreenLock(getScreenLock());
         copy.setHomeScreen(getHomeScreen());
         copy.setWallpaperColor(getWallpaperColor());
+        copy.setOrganisationName(getOrganisationName());
         copy.setUnknownSources(getUnknownSources());
         copy.setModifyAccounts(getModifyAccounts());
         copy.setExtensions(getExtensions() == null ? null : getExtensions().deepCopy());

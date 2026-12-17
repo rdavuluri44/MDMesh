@@ -97,7 +97,7 @@ class ConfigSectionContractTest {
         assertEquals(
             listOf(
                 "location", "connectivity", "appPermissions", "systemUpdate", "screenLock", "hiddenApps", "homeScreen",
-                "wallpaper",
+                "wallpaper", "organisation",
             ),
             sections.map { it.name },
         )

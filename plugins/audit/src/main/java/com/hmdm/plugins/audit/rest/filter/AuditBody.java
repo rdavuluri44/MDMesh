@@ -139,7 +139,7 @@ enum AuditBody {
             "disableLocation", "appPermissions", "pushOptions", "keepaliveTime", "autoBrightness", "brightness",
             "manageTimeout", "timeout", "lockVolume", "manageVolume", "volume", "passwordMode", "orientation",
             "runDefaultLauncher", "disableScreenshots", "disableFactoryReset", "disableSafeBoot", "kioskLockVolume",
-            "wifiRadio", "locationServices", "locationServicesAction", "connectivityMode", "modifyAccounts", "unknownSources", "screenLock", "hidePlayStore", "hiddenApps", "homeScreen", "wallpaperColor", "autostartForeground",
+            "wifiRadio", "locationServices", "locationServicesAction", "connectivityMode", "modifyAccounts", "unknownSources", "screenLock", "hidePlayStore", "hiddenApps", "homeScreen", "wallpaperColor", "organisationName", "autostartForeground",
             "timeZone", "allowedClasses", "newServerUrl", "lockSafeSettings", "permissive", "kioskExit", "showWifi",
             "mainAppId", "eventReceivingComponent", "kioskMode", "contentAppId", "wifiSSID", "wifiSecurityType",
             "encryptDevice", "mobileEnrollment", "kioskHome", "kioskRecents", "kioskNotifications", "kioskSystemInfo",
