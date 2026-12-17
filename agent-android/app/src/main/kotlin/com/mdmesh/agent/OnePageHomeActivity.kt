@@ -91,7 +91,7 @@ class OnePageHomeActivity : ComponentActivity() {
             addView(grid)
         }
         setContentView(page)
-        SystemBars.fit(this, page, pageColour)
+        SystemBars.edgeToEdge(this, page, pageColour)
     }
 
     private fun reload() {

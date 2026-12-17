@@ -49,6 +49,30 @@ object SystemBars {
         }
     }
 
+    /**
+     * Draws [activity] edge to edge on every Android version (not only 15+): the status and navigation bars take
+     * [background], the colour of the page under them, with bar icons that read on it, and [root] is padded clear of
+     * the bars as in [fit]. For the one-page home, so the band behind the clock and the navigation keys is the page's
+     * own colour instead of the theme's.
+     */
+    @Suppress("DEPRECATION") // statusBarColor / navigationBarColor: ignored on 15+, where the bars are transparent.
+    fun edgeToEdge(activity: Activity, root: View, @ColorInt background: Int) {
+        val window = activity.window
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = background
+        window.navigationBarColor = background
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        fit(activity, root, background)
+        val light = isLight(background)
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
+    }
+
     /** Whether dark bar icons read better on [background] than light ones. */
     internal fun isLight(@ColorInt background: Int): Boolean =
         Contrast.ratio(background, Color.BLACK) > Contrast.ratio(background, Color.WHITE)
